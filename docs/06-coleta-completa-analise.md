@@ -195,21 +195,21 @@ O `analise.py` também gera `testes.md` / `testes.csv`. Esses arquivos não entr
 | | SET · p16 | 568.380 | 486.651 | −14,4% | 12,0% / 5,5% |
 | M2 Latência p50 (ms) | GET · p1 | 2,64 | 2,64 | 0,0% | 5,2% / 5,4% |
 | | GET · p16 | 5,63 | 5,82 | +3,4% | 7,2% / 3,1% |
-| | SET · p1 | 2,70 | 3,01 | +11,4% | 6,6% / 7,8% |
+| | SET · p1 | 2,70 | 3,01 | +11,2% | 6,6% / 7,8% |
 | | SET · p16 | 4,93 | 5,63 | +14,3% | 7,2% / 4,8% |
 | M3 Latência p99 (ms) | GET · p1 | 8,16 | 9,60 | +17,6% | 29,4% / 30,2% |
 | | GET · p16 | 20,10 | 20,35 | +1,3% | 5,1% / 5,2% |
-| | SET · p1 | 8,70 | 13,38 | +53,8% | 25,3% / 24,7% |
+| | SET · p1 | 8,70 | 13,38 | +53,7% | 25,3% / 24,7% |
 | | SET · p16 | 18,56 | 21,12 | +13,8% | 11,7% / 4,7% |
 | M4 Memória RSS (MiB) | as 6 condições | 60,3–61,3 | 48,2–49,0 | −20% | ≤ 0,6% |
 | M5 CPU (%) | carga saturada | 99,5–100,7 | 99,3–100,8 | < 1% | ≤ 0,4% |
-| | GET · 10 mil ops/s | 21,28 | 22,44 | +5,5% | 3,7% / 10,9% |
-| | SET · 10 mil ops/s | 25,18 | 22,77 | −9,6% | 13,2% / 14,6% |
+| | GET · 10 mil ops/s | 21,28 | 22,44 | +5,4% | 3,7% / 10,9% |
+| | SET · 10 mil ops/s | 25,18 | 22,77 | −9,5% | 13,2% / 14,6% |
 
 **O que a descritiva mostra (sem inferência, que fica para a 14b):**
 
 - **Vazão:** no GET os dois ficam próximos (diferenças de −3% a +1%, dentro do CV). No SET o Valkey fica cerca de 14% abaixo do Redis, com e sem *pipeline*.
 - **Latência:** acompanha a vazão. No SET o Valkey tem p50 11–14% maior. A p99 com *pipeline* 1 varia muito entre execuções (CV de 25–30%), e as diferenças nela devem ser lidas com cuidado.
 - **Memória:** é a diferença mais estável. O Valkey usa cerca de 20% menos RSS (~48 MiB × ~60 MiB) em todas as condições, com CV abaixo de 1%.
-- **CPU:** na carga saturada fica no teto (~100% de um núcleo) nos dois, como previsto (docs/05, D2). Na carga fixa as diferenças (+5,5% no GET e −9,6% no SET) são da ordem do CV (11–15%).
+- **CPU:** na carga saturada fica no teto (~100% de um núcleo) nos dois, como previsto (docs/05, D2). Na carga fixa as diferenças (+5,4% no GET e −9,5% no SET) são da ordem do CV (11–15%).
 - **Carga fixa:** a vazão ficou a menos de 0,5% da taxa de 10 mil ops/s (mediana). A p99 nessa condição (~15–17 ms) é maior que na saturada com *pipeline* 1 (~8–13 ms). Isso é discutido nas ameaças à validade de construto (tarefa 15).
