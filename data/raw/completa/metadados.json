@@ -1,0 +1,775 @@
+{
+  "coleta": "completa",
+  "criado_em": "2026-11-29T23:03:12+00:00",
+  "semente": 20261119,
+  "parametros": {
+    "repeticoes": 5,
+    "duracao_s": 30,
+    "aquecimento": true,
+    "threads": 4,
+    "conexoes_por_thread": 50,
+    "tamanho_valor_bytes": 256,
+    "chaves": 100000,
+    "pipelines": [
+      1,
+      16
+    ],
+    "comandos": {
+      "GET": "0:1",
+      "SET": "1:0"
+    },
+    "taxa_fixa_ops_s": 10000,
+    "ordem": "blocos",
+    "cpus_servidor": "0,4",
+    "cpus_cliente": "1-3,5-7"
+  },
+  "ambiente": {
+    "so": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.5",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "cpus_logicas": 8,
+    "ram": "7.7 GiB",
+    "governador_cpu": "",
+    "perfil_energia": "GUID do Esquema de Energia: ab6534a3-bc02-4c44-94d1-a8535b2eb070  (Samsung Mode)",
+    "na_tomada": {
+      "bateria0": true
+    },
+    "docker": "28.1.1",
+    "docker_vm": "Docker Desktop | kernel 6.6.87.1-microsoft-standard-WSL2 | 8 CPUs | 3961774080 bytes",
+    "memtier": [
+      "memtier_benchmark v=2.6.1 sha=00000000:0 bits=64 libevent=2.1.12-stable openssl=OpenSSL 3.0.2 15 Mar 2022 prometheus=yes"
+    ],
+    "git_commit": "065d180dca0a45883041e30cd361edd952dbfcbe"
+  },
+  "imagens": {
+    "redis:8.10.3": "redis@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5",
+    "valkey/valkey:9.1.3": "valkey/valkey@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7",
+    "redislabs/memtier_benchmark:2.6.1": "redislabs/memtier_benchmark@sha256:41849040f6ea0b335c31ae532b1488ce47ea6e8c48a086d661f3d6953d3b599d"
+  },
+  "plano": [
+    {
+      "ordem": 1,
+      "bloco": 0,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 2,
+      "bloco": 0,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 3,
+      "bloco": 0,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 4,
+      "bloco": 0,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 5,
+      "bloco": 0,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 6,
+      "bloco": 0,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 7,
+      "bloco": 0,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 8,
+      "bloco": 0,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 9,
+      "bloco": 0,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 10,
+      "bloco": 0,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 11,
+      "bloco": 0,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 12,
+      "bloco": 0,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 0,
+      "aquecimento": true
+    },
+    {
+      "ordem": 13,
+      "bloco": 1,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 14,
+      "bloco": 1,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 15,
+      "bloco": 1,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 16,
+      "bloco": 1,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 17,
+      "bloco": 1,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 18,
+      "bloco": 1,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 19,
+      "bloco": 1,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 20,
+      "bloco": 1,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 21,
+      "bloco": 1,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 22,
+      "bloco": 1,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 23,
+      "bloco": 1,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 24,
+      "bloco": 1,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 1,
+      "aquecimento": false
+    },
+    {
+      "ordem": 25,
+      "bloco": 2,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 26,
+      "bloco": 2,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 27,
+      "bloco": 2,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 28,
+      "bloco": 2,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 29,
+      "bloco": 2,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 30,
+      "bloco": 2,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 31,
+      "bloco": 2,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 32,
+      "bloco": 2,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 33,
+      "bloco": 2,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 34,
+      "bloco": 2,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 35,
+      "bloco": 2,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 36,
+      "bloco": 2,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 2,
+      "aquecimento": false
+    },
+    {
+      "ordem": 37,
+      "bloco": 3,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 38,
+      "bloco": 3,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 39,
+      "bloco": 3,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 40,
+      "bloco": 3,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 41,
+      "bloco": 3,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 42,
+      "bloco": 3,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 43,
+      "bloco": 3,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 44,
+      "bloco": 3,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 45,
+      "bloco": 3,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 46,
+      "bloco": 3,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 47,
+      "bloco": 3,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 48,
+      "bloco": 3,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 3,
+      "aquecimento": false
+    },
+    {
+      "ordem": 49,
+      "bloco": 4,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 50,
+      "bloco": 4,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 51,
+      "bloco": 4,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 52,
+      "bloco": 4,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 53,
+      "bloco": 4,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 54,
+      "bloco": 4,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 55,
+      "bloco": 4,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 56,
+      "bloco": 4,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 57,
+      "bloco": 4,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 58,
+      "bloco": 4,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 59,
+      "bloco": 4,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 60,
+      "bloco": 4,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 4,
+      "aquecimento": false
+    },
+    {
+      "ordem": 61,
+      "bloco": 5,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 62,
+      "bloco": 5,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 63,
+      "bloco": 5,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 64,
+      "bloco": 5,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 65,
+      "bloco": 5,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 66,
+      "bloco": 5,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 67,
+      "bloco": 5,
+      "software": "redis",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 68,
+      "bloco": 5,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 69,
+      "bloco": 5,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 16,
+      "taxa": 0,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 70,
+      "bloco": 5,
+      "software": "redis",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 71,
+      "bloco": 5,
+      "software": "valkey",
+      "comando": "SET",
+      "pipeline": 1,
+      "taxa": 0,
+      "repeticao": 5,
+      "aquecimento": false
+    },
+    {
+      "ordem": 72,
+      "bloco": 5,
+      "software": "valkey",
+      "comando": "GET",
+      "pipeline": 1,
+      "taxa": 10000,
+      "repeticao": 5,
+      "aquecimento": false
+    }
+  ],
+  "verificacao_ambiente": {
+    "problemas": [],
+    "ignorado": false
+  }
+}
