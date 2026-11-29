@@ -153,7 +153,7 @@ Uma execução é **descartada** se violar qualquer regra:
 
 O tratamento inclui a carga (`taxa`). Coletas sem essa coluna (piloto) são lidas como carga saturada. *Outliers* (fora de Q1 − 1,5·IQR / Q3 + 1,5·IQR dentro do tratamento) **não são removidos**, só sinalizados na coluna `outliers`.
 
-Saída: `data/processed/<coleta>_validado.csv` (todas as linhas + `valido`, `motivo_descarte`, `outliers`) e o resumo em `results/<coleta>/validacao.md` e `.json` (total, válidas, descartadas, motivos, válidas por tratamento e a lista de cada execução descartada por problema, com o motivo).
+Saída: `data/processed/<coleta>_validado.csv` (todas as linhas + `valido`, `motivo_descarte`, `outliers`) e o resumo em `results/<coleta>/validacao.md` e `.json` (total, válidas, descartadas, motivos, válidas por tratamento e a lista de cada execução descartada por problema, com o motivo). Cada *outlier* também vai para `results/<coleta>/outliers.csv` e para uma tabela do `validacao.md`, com o valor, a mediana do tratamento e as cercas.
 
 ---
 
