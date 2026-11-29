@@ -2,7 +2,7 @@
 
 Este documento cobre as tarefas 12 (coleta completa), 13 (validação), 14a (descritiva e gráficos) e 14c (interação com o *pipeline*). Os testes de hipótese de H-1 a H-5 (14b) e as ameaças à validade (15) estão em outras tarefas.
 
-> **Situação em 29/11/2026:** a coleta completa foi executada (seção 6.6), com **n = 5 por tratamento** e numa máquina diferente da do piloto. Os desvios do protocolo estão na seção 6.6.1. A análise (passo 3, exceto a validação) ainda não foi rodada sobre esses dados.
+> **Situação em 29/11/2026:** a coleta completa foi executada (seção 6.6), com **n = 5 por tratamento** e numa máquina diferente da do piloto. Os desvios do protocolo estão na seção 6.6.1. A validação e a descritiva (seções 6.6.2 e 6.6.3) já foram rodadas. Os testes de hipótese (14b) e a interação (14c) ainda não.
 
 ## 6.1 Tarefa 12: procedimento da coleta completa
 
@@ -117,7 +117,7 @@ Saídas: `interacao.md` / `.csv` e `interacao_<métrica>.png` (diferença Valkey
 - [ ] Mini-piloto: critério de deriva e decisão de poder (APROVADO/REPROVADO)
 - [x] Coleta completa: data, duração, execuções válidas e descartadas por motivo (`results/completa/validacao.md`)
 - [ ] Critério de aceite da deriva (`results/completa/ordem.md`)
-- [ ] Descritiva por tratamento e gráficos principais (`descritiva.md`, `boxplot_*.png`, `ecdf_*.png`)
+- [x] Descritiva por tratamento e gráficos principais (`descritiva.md`, `boxplot_*.png`, `ecdf_*.png`)
 - [ ] H-6: decisão por comando e diferença das diferenças com IC (`interacao.md`, `interacao_ops_s.png`)
 
 ### 6.6.1 Coleta completa executada (29/11/2026)
@@ -168,3 +168,48 @@ python scripts/validacao_dados.py --coleta completa
 | `0052-valkey-set-p1-fixa-t1` | Na carga fixa, p99 de 28,3 ms contra a mediana de 16,1 ms, e vazão 2,3% abaixo da taxa (ainda dentro da tolerância de ±5% da V10) |
 
 As três ficam na análise. Por isso os testes não paramétricos (Mann-Whitney) e a mediana são as referências do plano, e o efeito desses valores é discutido nas ameaças à validade de conclusão (tarefa 15).
+
+### 6.6.3 Estatística descritiva e gráficos da coleta completa (tarefa 14a)
+
+```bash
+python scripts/analise.py --coleta completa
+```
+
+A tabela completa, com n, média, mediana, DP, CV, mínimo, máximo, IQR e IC 95% da mediana de cada tratamento e métrica, está em `results/completa/descritiva.md` (e `.csv`). Os gráficos que vão para o documento ficam na mesma pasta:
+
+| Gráfico | Arquivo |
+|---|---|
+| Distribuição de M1–M5 por software em cada condição (boxplot com os pontos) | `boxplot_ops_s.png`, `boxplot_lat_p50_ms.png`, `boxplot_lat_p99_ms.png`, `boxplot_mem_rss_mib.png`, `boxplot_cpu_medio_pct.png` |
+| ECDF das latências p50 e p99 por condição | `ecdf_lat_p50_ms.png`, `ecdf_lat_p99_ms.png` |
+| Vazão mediana por *pipeline* (visual de H-6) | `interacao_vazao.png` |
+
+O `analise.py` também gera `testes.md` / `testes.csv`. Esses arquivos não entram nesta tarefa e ficam para a 14b.
+
+**Medianas por condição** (n = 5 por grupo; diferença = Valkey − Redis, em % da mediana do Redis):
+
+| Métrica | Condição | Redis | Valkey | Dif. | CV Redis / Valkey |
+|---|---|---|---|---|---|
+| M1 Vazão (ops/s) | GET · p1 | 66.500 | 67.390 | +1,3% | 6,7% / 8,9% |
+| | GET · p16 | 508.927 | 493.498 | −3,0% | 6,1% / 4,1% |
+| | SET · p1 | 67.051 | 57.445 | −14,3% | 6,5% / 11,1% |
+| | SET · p16 | 568.380 | 486.651 | −14,4% | 12,0% / 5,5% |
+| M2 Latência p50 (ms) | GET · p1 | 2,64 | 2,64 | 0,0% | 5,2% / 5,4% |
+| | GET · p16 | 5,63 | 5,82 | +3,4% | 7,2% / 3,1% |
+| | SET · p1 | 2,70 | 3,01 | +11,4% | 6,6% / 7,8% |
+| | SET · p16 | 4,93 | 5,63 | +14,3% | 7,2% / 4,8% |
+| M3 Latência p99 (ms) | GET · p1 | 8,16 | 9,60 | +17,6% | 29,4% / 30,2% |
+| | GET · p16 | 20,10 | 20,35 | +1,3% | 5,1% / 5,2% |
+| | SET · p1 | 8,70 | 13,38 | +53,8% | 25,3% / 24,7% |
+| | SET · p16 | 18,56 | 21,12 | +13,8% | 11,7% / 4,7% |
+| M4 Memória RSS (MiB) | as 6 condições | 60,3–61,3 | 48,2–49,0 | −20% | ≤ 0,6% |
+| M5 CPU (%) | carga saturada | 99,5–100,7 | 99,3–100,8 | < 1% | ≤ 0,4% |
+| | GET · 10 mil ops/s | 21,28 | 22,44 | +5,5% | 3,7% / 10,9% |
+| | SET · 10 mil ops/s | 25,18 | 22,77 | −9,6% | 13,2% / 14,6% |
+
+**O que a descritiva mostra (sem inferência, que fica para a 14b):**
+
+- **Vazão:** no GET os dois ficam próximos (diferenças de −3% a +1%, dentro do CV). No SET o Valkey fica cerca de 14% abaixo do Redis, com e sem *pipeline*.
+- **Latência:** acompanha a vazão. No SET o Valkey tem p50 11–14% maior. A p99 com *pipeline* 1 varia muito entre execuções (CV de 25–30%), e as diferenças nela devem ser lidas com cuidado.
+- **Memória:** é a diferença mais estável. O Valkey usa cerca de 20% menos RSS (~48 MiB × ~60 MiB) em todas as condições, com CV abaixo de 1%.
+- **CPU:** na carga saturada fica no teto (~100% de um núcleo) nos dois, como previsto (docs/05, D2). Na carga fixa as diferenças (+5,5% no GET e −9,6% no SET) são da ordem do CV (11–15%).
+- **Carga fixa:** a vazão ficou a menos de 0,5% da taxa de 10 mil ops/s (mediana). A p99 nessa condição (~15–17 ms) é maior que na saturada com *pipeline* 1 (~8–13 ms). Isso é discutido nas ameaças à validade de construto (tarefa 15).
