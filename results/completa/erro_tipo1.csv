@@ -1,0 +1,19 @@
+metrica,comando,pipeline,taxa,n,alfa,taxa_rejeicao_h0_verdadeira
+M1 Vazão,GET,1,0,50,0.05,0.0525
+M2 Latência p50,GET,1,0,50,0.05,0.0455
+M3 Latência p99,GET,1,0,50,0.05,0.0535
+M4 Memória,GET,1,0,50,0.05,0.046
+M5 CPU,GET,1,10000,50,0.05,0.045
+M1 Vazão,GET,16,0,50,0.05,0.038
+M2 Latência p50,GET,16,0,50,0.05,0.0445
+M3 Latência p99,GET,16,0,50,0.05,0.0485
+M4 Memória,GET,16,0,50,0.05,0.049
+M1 Vazão,SET,1,0,50,0.05,0.042
+M2 Latência p50,SET,1,0,50,0.05,0.04
+M3 Latência p99,SET,1,0,50,0.05,0.058
+M4 Memória,SET,1,0,50,0.05,0.056
+M5 CPU,SET,1,10000,50,0.05,0.051
+M1 Vazão,SET,16,0,50,0.05,0.0525
+M2 Latência p50,SET,16,0,50,0.05,0.051
+M3 Latência p99,SET,16,0,50,0.05,0.06
+M4 Memória,SET,16,0,50,0.05,0.0505

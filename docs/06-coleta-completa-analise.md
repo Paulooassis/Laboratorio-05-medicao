@@ -107,7 +107,7 @@ Saídas: `interacao.md` / `.csv` e `interacao_<métrica>.png` (diferença Valkey
 | Tarefa | O que ela usa daqui |
 |---|---|
 | 14b Testes de hipótese (H-1 a H-5) | `analise.py` → `testes.md` (já existente) e os dados validados da seção 6.2 |
-| 15 Ameaças à validade | Critério de deriva (`ordem.md`), *outliers* sinalizados, H-6 inconclusiva se o IC passar de ±5 p.p., e a limitação da ART com valores extremos (o alinhamento usa médias) |
+| 15 Ameaças à validade ([docs/07](07-ameacas-validade.md)) | Critério de deriva (`ordem.md`), *outliers* sinalizados, H-6 inconclusiva se o IC passar de ±5 p.p., e a limitação da ART com valores extremos (o alinhamento usa médias) |
 | 16 Impacto | Diferenças % com IC (descritiva, testes e interação) |
 
 ## 6.6 Resultados da coleta completa
@@ -144,7 +144,7 @@ Os metadados (ambiente, checagem da tomada, parâmetros, plano e *commit*) ficam
 1. **n = 5 por tratamento, e não 50.** O n foi reduzido por causa do tempo de máquina disponível. Com isso, o poder estatístico fica abaixo do planejado na simulação da S02.
 2. **Mini-piloto não executado.** Os portões de deriva e de poder (passo 1) não foram aplicados antes da coleta.
 3. **Outra máquina e outro sistema operacional.** A coleta rodou em Windows 11 com o Docker numa VM WSL2, e não no Linux nativo do piloto. A CPU é o mesmo modelo, mas há menos RAM. Não existe governador de CPU no Windows: o coletor conferiu a tomada (`Win32_Battery`) e registrou o plano de energia ativo. Os resultados não devem ser comparados diretamente com os do piloto.
-4. **Carga fixa a 10.000 ops/s, e não 50.000.** Num teste curto nesta máquina, a vazão saturada com *pipeline* 1 ficou entre ~24 e ~43 mil ops/s, de modo que 50 mil ops/s também saturaria. Com 10 mil ops/s, a CPU ficou em ~22–26%, abaixo do teto, como a condição pede.
+4. **Carga fixa a 10.000 ops/s, e não 50.000.** Num teste curto nesta máquina, a vazão saturada com *pipeline* 1 ficou entre ~24 e ~43 mil ops/s, de modo que 50 mil ops/s também saturaria. Na coleta completa, essa vazão ficou entre ~56 e ~72 mil ops/s. Com 50 mil o servidor não saturaria, mas ficaria a 70–90% da saturação, longe dos ~43% do piloto (docs/07, K2). Com 10 mil ops/s, a CPU ficou em ~22–26%, abaixo do teto, como a condição pede.
 
 ### 6.6.2 Validação da coleta completa
 

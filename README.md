@@ -141,7 +141,7 @@ python3 scripts/coleta_experimento.py --coleta completa   --repeticoes 50  # ~5 
 python3 scripts/interacao.py         --coleta completa                   # H-6 (interação com o pipeline)
 ```
 
-Procedimento completo da S02 (portões, validação e análise): [docs/06](docs/06-coleta-completa-analise.md).
+Procedimento completo da S02 (portões, validação e análise): [docs/06](docs/06-coleta-completa-analise.md). Ameaças à validade e limitações: [docs/07](docs/07-ameacas-validade.md).
 
 **Testes** (regras de validação e funções estatísticas):
 
