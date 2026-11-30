@@ -112,7 +112,15 @@ Diferença = (mediana Valkey − mediana Redis) / mediana Redis, com IC 95% por 
 
 Os 18 testes usaram o t de Welch: com n = 5, o Shapiro-Wilk não rejeitou a normalidade em nenhum grupo. Na carga saturada, a CPU ficou no teto (~100% de um núcleo) nos dois softwares, como previsto. Ela entra só como checagem.
 
-Figuras (em `results/completa/`): `boxplot_ops_s.png`, `boxplot_lat_p50_ms.png`, `boxplot_lat_p99_ms.png`, `boxplot_mem_rss_mib.png`, `boxplot_cpu_medio_pct.png`, `ecdf_lat_p50_ms.png` e `ecdf_lat_p99_ms.png`. **[A revisar]** Escolher 2 ou 3 figuras para o corpo do documento. Sugestão: `boxplot_ops_s.png`, `boxplot_mem_rss_mib.png` e `interacao_ops_s.png`.
+Figuras no corpo do documento: vazão (Figura 1), memória (Figura 2) e interação software × *pipeline* na vazão (Figura 3, seção 3.3). As demais (`boxplot_lat_p50_ms.png`, `boxplot_lat_p99_ms.png`, `boxplot_cpu_medio_pct.png`, `ecdf_lat_p50_ms.png` e `ecdf_lat_p99_ms.png`) ficam em `results/completa/`.
+
+![Figura 1: vazão por condição](../results/completa/boxplot_ops_s.png)
+
+*Figura 1. Vazão (ops/s) por software e condição, uma execução por ponto (n = 5).*
+
+![Figura 2: memória residente por condição](../results/completa/boxplot_mem_rss_mib.png)
+
+*Figura 2. Memória residente (MiB). Os grupos não se sobrepõem em nenhuma condição.*
 
 ### 3.3 Interação software × *pipeline* (H-6)
 
@@ -121,7 +129,11 @@ Figuras (em `results/completa/`): `boxplot_ops_s.png`, `boxplot_lat_p50_ms.png`,
 | GET | +1,3 | −3,0 | −4,4 [−16,6; 18,2] | ANOVA 2×2 | 0,66 | não rejeita H0; inconclusivo |
 | SET | −14,3 | −14,4 | −0,1 [−27,9; 12,3] | ART ANOVA | 0,012 | rejeita H0, mas não sustentado pelas medianas |
 
-A interação no `SET` depende das execuções `0045` e `0057`. Sem elas, o p Holm sobe para 0,060, e a diferença das diferenças continua em −0,1 p.p. (docs/06, 6.6.5). Figura: `interacao_ops_s.png`.
+A interação no `SET` depende das execuções `0045` e `0057`. Sem elas, o p Holm sobe para 0,060, e a diferença das diferenças continua em −0,1 p.p. (docs/06, 6.6.5).
+
+![Figura 3: interação software × pipeline na vazão](../results/completa/interacao_ops_s.png)
+
+*Figura 3. Interação software × *pipeline* na vazão: as retas do `SET` são paralelas nas medianas.*
 
 ### 3.4 Diagnósticos da coleta
 
@@ -172,9 +184,22 @@ Resumo das ameaças do docs/07 (Wohlin et al., 2012), com as principais mitigaç
 
 ## Referências
 
-- Cohen, J. *Statistical Power Analysis for the Behavioral Sciences*. 2. ed. Lawrence Erlbaum, 1988.
-- Holm, S. A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70, 1979.
-- Romano, J.; Kromrey, J. D.; Coraggio, J.; Skowronek, J. Appropriate statistics for ordinal level data: should we really be using t-test and Cohen's d for evaluating group differences on the NSSE and other surveys? *Annual meeting of the Florida Association of Institutional Research*, 2006.
-- Wobbrock, J. O.; Findlater, L.; Gergle, D.; Higgins, J. J. The Aligned Rank Transform for nonparametric factorial analyses using only ANOVA procedures. *Proceedings of CHI 2011*, 143–146.
-- Wohlin, C.; Runeson, P.; Höst, M.; Ohlsson, M. C.; Regnell, B.; Wesslén, A. *Experimentation in Software Engineering*. Springer, 2012.
-- Evidências de adoção: Docker Hub, PyPI Stats, npm, Homebrew, endoflife.date, DB-Engines e GitHub API, consultados em 17/11 e 29/11/2026 (`data/impacto/`, docs/08).
+**Literatura** (acesso aos links em 30/11/2026)
+
+- Cohen, J. *Statistical Power Analysis for the Behavioral Sciences*. 2. ed. Lawrence Erlbaum, 1988. ISBN 978-0-8058-0283-2.
+- Holm, S. A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70, 1979. https://www.jstor.org/stable/4615733
+- Romano, J.; Kromrey, J. D.; Coraggio, J.; Skowronek, J. Appropriate statistics for ordinal level data: should we really be using t-test and Cohen's d for evaluating group differences on the NSSE and other surveys? *Annual meeting of the Florida Association of Institutional Research*, 2006. Sem link estável.
+- Wobbrock, J. O.; Findlater, L.; Gergle, D.; Higgins, J. J. The Aligned Rank Transform for nonparametric factorial analyses using only ANOVA procedures. *Proceedings of CHI 2011*, 143–146. https://doi.org/10.1145/1978942.1978963
+- Wohlin, C.; Runeson, P.; Höst, M.; Ohlsson, M. C.; Regnell, B.; Wesslén, A. *Experimentation in Software Engineering*. Springer, 2012. https://doi.org/10.1007/978-3-642-29044-2
+
+**Evidências de adoção** (coletadas por script em 17/11/2026 e 29/11/2026; `data/impacto/` guarda cada número com a URL e a data)
+
+| Evidência | Fonte | Acesso |
+|---|---|---|
+| *Pulls* da imagem oficial | Docker Hub: https://hub.docker.com/v2/repositories/library/redis/ e https://hub.docker.com/v2/repositories/valkey/valkey/ | 29/11/2026 |
+| Downloads do cliente Python | PyPI Stats: https://pypistats.org/api/packages/redis/recent e https://pypistats.org/api/packages/valkey/recent | 29/11/2026 |
+| Downloads de clientes Node.js | npm: https://api.npmjs.org/downloads/point/last-month/{pacote} (`redis`, `ioredis`, `iovalkey`, `@valkey/valkey-glide`) | 29/11/2026 |
+| Instalações via Homebrew | https://formulae.brew.sh/api/formula/redis.json e https://formulae.brew.sh/api/formula/valkey.json | 29/11/2026 |
+| Posição no ranking | DB-Engines: https://db-engines.com/en/system/Redis e https://db-engines.com/en/system/Valkey | 29/11/2026 |
+| Estrelas e versões | GitHub API: https://api.github.com/repos/redis/redis e https://api.github.com/repos/valkey-io/valkey. endoflife.date: https://endoflife.date/api/redis.json e https://endoflife.date/api/valkey.json | 29/11/2026 |
+| Oferta gerenciada (Valkey) | AWS ElastiCache for Valkey: https://aws.amazon.com/elasticache/what-is-valkey/ | 17/11/2026 |

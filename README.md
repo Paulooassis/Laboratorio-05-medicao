@@ -103,6 +103,8 @@ Rodada em 19/11/2026: 8 tratamentos × 5 repetições = **40 execuções válida
 
 Dados: [data/raw/piloto/](data/raw/piloto/) e [data/processed/](data/processed/) · Tabelas e gráficos: [results/piloto/](results/piloto/)
 
+**Coleta completa executada (29/11/2026)** e desvios do plano acima ([docs/06, 6.6.1](docs/06-coleta-completa-analise.md#661-coleta-completa-executada-29112026)): **n = 5** por tratamento (e não 50), carga fixa de **10 mil ops/s** (e não 50 mil), sem mini-piloto e em Windows + WSL2 (e não em Linux nativo). Resultado: o Valkey usou ~20% menos memória (única diferença confirmada); a vazão de leitura não diferiu, e a de escrita ficou ~14% menor, sem passar no Holm. Resultados completos: [docs/09](docs/09-rascunho-documento.md) · Dados: [data/raw/completa/](data/raw/completa/) · Tabelas e gráficos: [results/completa/](results/completa/)
+
 ### 8. O que foi reaproveitado dos laboratórios anteriores
 
 | Lab | Reaproveitado | Onde |

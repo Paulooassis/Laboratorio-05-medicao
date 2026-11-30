@@ -114,9 +114,9 @@ Saídas: `interacao.md` / `.csv` e `interacao_<métrica>.png` (diferença Valkey
 
 *A preencher depois da coleta (seção 6.1, passos 1 a 3):*
 
-- [ ] Mini-piloto: critério de deriva e decisão de poder (APROVADO/REPROVADO)
+- [ ] Mini-piloto: critério de deriva e decisão de poder (APROVADO/REPROVADO). **Não realizado** (desvio do protocolo, seção 6.6.1)
 - [x] Coleta completa: data, duração, execuções válidas e descartadas por motivo (`results/completa/validacao.md`)
-- [ ] Critério de aceite da deriva (`results/completa/ordem.md`)
+- [x] Critério de aceite da deriva (`results/completa/ordem.md`): **REPROVADO**, com 5 execuções isoladas sinalizadas e sem tendência ao longo da coleta (docs/09, 3.4)
 - [x] Descritiva por tratamento e gráficos principais (`descritiva.md`, `boxplot_*.png`, `ecdf_*.png`)
 - [x] Testes de H-1 a H-5 com Holm, tamanho do efeito e IC 95% (`testes.md`)
 - [x] H-6: decisão por comando e diferença das diferenças com IC (`interacao.md`, `interacao_ops_s.png`)
@@ -199,12 +199,12 @@ O `analise.py` também gera `testes.md` / `testes.csv`, que são da 14b (seção
 | | SET · p1 | 2,70 | 3,01 | +11,2% | 6,6% / 7,8% |
 | | SET · p16 | 4,93 | 5,63 | +14,3% | 7,2% / 4,8% |
 | M3 Latência p99 (ms) | GET · p1 | 8,16 | 9,60 | +17,6% | 29,4% / 30,2% |
-| | GET · p16 | 20,10 | 20,35 | +1,3% | 5,1% / 5,2% |
+| | GET · p16 | 20,09 | 20,35 | +1,3% | 5,1% / 5,2% |
 | | SET · p1 | 8,70 | 13,38 | +53,7% | 25,3% / 24,7% |
 | | SET · p16 | 18,56 | 21,12 | +13,8% | 11,7% / 4,7% |
 | M4 Memória RSS (MiB) | as 6 condições | 60,3–61,3 | 48,2–49,0 | −20% | ≤ 0,6% |
 | M5 CPU (%) | carga saturada | 99,5–100,7 | 99,3–100,8 | < 1% | ≤ 0,4% |
-| | GET · 10 mil ops/s | 21,28 | 22,44 | +5,4% | 3,7% / 10,9% |
+| | GET · 10 mil ops/s | 21,29 | 22,44 | +5,4% | 3,7% / 10,9% |
 | | SET · 10 mil ops/s | 25,18 | 22,77 | −9,5% | 13,2% / 14,6% |
 
 **O que a descritiva mostra (sem inferência, que fica para a 14b):**
