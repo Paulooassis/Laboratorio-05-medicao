@@ -26,7 +26,7 @@ O **Redis** é o servidor chave-valor em memória mais usado do mundo, aplicado 
 | Alto impacto | Posição no DB-Engines (*key-value stores*) | **1º** | 12º |
 | Alto impacto | Downloads/mês do cliente Python (PyPI) | 242,1 milhões | 6,4 milhões |
 
-Todas as evidências, com fonte e data: [docs/01-software-e-criterios.md](docs/01-software-e-criterios.md). Os números são coletados por script ([data/impacto/](data/impacto/)).
+Todas as evidências, com fonte e data: [docs/01-software-e-criterios.md](docs/01-software-e-criterios.md). Os números são coletados por script ([data/impacto/](data/impacto/)). Atualizados em 29/11/2026, com a estimativa de impacto para quem opera Redis ou Valkey: [docs/08](docs/08-impacto.md).
 
 **O objeto de pesquisa não é um repositório do GitHub.** O que se mede é o servidor em execução, nas mesmas imagens oficiais que as empresas usam em produção. Nenhum commit, issue, PR ou código-fonte é analisado.
 
