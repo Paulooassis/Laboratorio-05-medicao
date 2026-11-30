@@ -1,8 +1,8 @@
 # 6. Coleta completa, validação e análise (Lab05S02)
 
-Este documento cobre as tarefas 12 (coleta completa), 13 (validação), 14a (descritiva e gráficos) e 14c (interação com o *pipeline*). Os testes de hipótese de H-1 a H-5 (14b) e as ameaças à validade (15) estão em outras tarefas.
+Este documento cobre as tarefas 12 (coleta completa), 13 (validação), 14a (descritiva e gráficos), 14b (testes de hipótese de H-1 a H-5, seção 6.6.4) e 14c (interação com o *pipeline*). As ameaças à validade (15) estão no [docs/07](07-ameacas-validade.md).
 
-> **Situação em 29/11/2026:** a coleta completa foi executada (seção 6.6), com **n = 5 por tratamento** e numa máquina diferente da do piloto. Os desvios do protocolo estão na seção 6.6.1. A validação e a descritiva (seções 6.6.2 e 6.6.3) já foram rodadas. Os testes de hipótese (14b) e a interação (14c) ainda não.
+> **Situação em 29/11/2026:** a coleta completa foi executada (seção 6.6), com **n = 5 por tratamento** e numa máquina diferente da do piloto. Os desvios do protocolo estão na seção 6.6.1. A validação, a descritiva, os testes de hipótese e a interação (seções 6.6.2 a 6.6.5) já foram rodados sobre esses dados.
 
 ## 6.1 Tarefa 12: procedimento da coleta completa
 
@@ -118,7 +118,8 @@ Saídas: `interacao.md` / `.csv` e `interacao_<métrica>.png` (diferença Valkey
 - [x] Coleta completa: data, duração, execuções válidas e descartadas por motivo (`results/completa/validacao.md`)
 - [ ] Critério de aceite da deriva (`results/completa/ordem.md`)
 - [x] Descritiva por tratamento e gráficos principais (`descritiva.md`, `boxplot_*.png`, `ecdf_*.png`)
-- [ ] H-6: decisão por comando e diferença das diferenças com IC (`interacao.md`, `interacao_ops_s.png`)
+- [x] Testes de H-1 a H-5 com Holm, tamanho do efeito e IC 95% (`testes.md`)
+- [x] H-6: decisão por comando e diferença das diferenças com IC (`interacao.md`, `interacao_ops_s.png`)
 
 ### 6.6.1 Coleta completa executada (29/11/2026)
 
@@ -183,7 +184,7 @@ A tabela completa, com n, média, mediana, DP, CV, mínimo, máximo, IQR e IC 95
 | ECDF das latências p50 e p99 por condição | `ecdf_lat_p50_ms.png`, `ecdf_lat_p99_ms.png` |
 | Vazão mediana por *pipeline* (visual de H-6) | `interacao_vazao.png` |
 
-O `analise.py` também gera `testes.md` / `testes.csv`. Esses arquivos não entram nesta tarefa e ficam para a 14b.
+O `analise.py` também gera `testes.md` / `testes.csv`, que são da 14b (seção 6.6.4).
 
 **Medianas por condição** (n = 5 por grupo; diferença = Valkey − Redis, em % da mediana do Redis):
 
@@ -213,3 +214,69 @@ O `analise.py` também gera `testes.md` / `testes.csv`. Esses arquivos não entr
 - **Memória:** é a diferença mais estável. O Valkey usa cerca de 20% menos RSS (~48 MiB × ~60 MiB) em todas as condições, com CV abaixo de 1%.
 - **CPU:** na carga saturada fica no teto (~100% de um núcleo) nos dois, como previsto (docs/05, D2). Na carga fixa as diferenças (+5,4% no GET e −9,5% no SET) são da ordem do CV (11–15%).
 - **Carga fixa:** a vazão ficou a menos de 0,5% da taxa de 10 mil ops/s (mediana). A p99 nessa condição (~15–17 ms) é maior que na saturada com *pipeline* 1 (~8–13 ms). Isso é discutido nas ameaças à validade de construto (tarefa 15).
+
+### 6.6.4 Testes de hipótese H-1 a H-5 (tarefa 14b)
+
+```bash
+python scripts/analise.py --coleta completa   # results/completa/testes.md e testes.csv
+```
+
+São 18 testes: M1–M4 nas 4 condições saturadas e M5 nas 2 de carga fixa. O teste segue o plano (docs/03, 3.5): Shapiro-Wilk em cada grupo, depois t de Welch se os dois forem normais, ou Mann-Whitney U se algum não for. O p é ajustado por Holm-Bonferroni sobre os 18 testes. O tamanho do efeito é o g de Hedges (Welch) ou o δ de Cliff (Mann-Whitney), com a magnitude.
+
+**Novo nesta tarefa:** o IC 95% da diferença % das medianas (Valkey − Redis) / Redis, por *bootstrap* com 10.000 reamostragens. O plano já o previa (docs/03, 3.5), mas o `analise.py` só reportava a estimativa pontual. O cálculo é o mesmo do `interacao.py` (a função `dif_pct_boot` passou para o `analise.py`), e um teste novo em `tests/test_estatistica.py` confere o IC.
+
+| Hipótese | Métrica | Comando · *pipeline* · carga | Dif. (%) [IC 95%] | p | p Holm | Efeito (g de Hedges) | Decisão (α = 0,05) |
+|---|---|---|---|---|---|---|---|
+| H-1 | M1 Vazão | GET · 1 · saturada | +1,3 [−14,7; 13,9] | 0,72 | 1,00 | −0,21 (pequeno) | não rejeita H0 |
+| | | GET · 16 · saturada | −3,0 [−5,6; 10,1] | 0,72 | 1,00 | 0,22 (pequeno) | não rejeita H0 |
+| | | SET · 1 · saturada | −14,3 [−17,7; 6,4] | 0,25 | 1,00 | −0,72 (médio) | não rejeita H0 |
+| | | SET · 16 · saturada | −14,4 [−30,0; −3,5] | 0,069 | 0,90 | −1,30 (grande) | não rejeita H0 |
+| H-2 | M2 Latência p50 | GET · 1 · saturada | 0,0 [−8,2; 11,2] | 0,78 | 1,00 | 0,16 (desprezível) | não rejeita H0 |
+| | | GET · 16 · saturada | +3,4 [−9,9; 6,3] | 0,77 | 1,00 | −0,18 (desprezível) | não rejeita H0 |
+| | | SET · 1 · saturada | +11,2 [−5,8; 22,1] | 0,22 | 1,00 | 0,77 (médio) | não rejeita H0 |
+| | | SET · 16 · saturada | +14,3 [3,9; 31,4] | 0,016 | 0,22 | 1,78 (grande) | não rejeita H0 |
+| H-3 | M3 Latência p99 | GET · 1 · saturada | +17,6 [−36,6; 89,0] | 0,78 | 1,00 | 0,17 (desprezível) | não rejeita H0 |
+| | | GET · 16 · saturada | +1,3 [−7,7; 7,1] | 0,77 | 1,00 | −0,18 (desprezível) | não rejeita H0 |
+| | | SET · 1 · saturada | +53,7 [−14,8; 111,1] | 0,11 | 1,00 | 1,04 (grande) | não rejeita H0 |
+| | | SET · 16 · saturada | +13,8 [−5,7; 29,9] | 0,14 | 1,00 | 0,97 (grande) | não rejeita H0 |
+| H-4 | M4 Memória | GET · 1 · saturada | −20,5 [−20,7; −20,2] | < 0,0001 | < 0,0001 | −94,1 (grande) | **rejeita H0** |
+| | | GET · 16 · saturada | −20,0 [−20,4; −19,6] | < 0,0001 | < 0,0001 | −61,8 (grande) | **rejeita H0** |
+| | | SET · 1 · saturada | −20,3 [−20,7; −20,1] | < 0,0001 | < 0,0001 | −89,5 (grande) | **rejeita H0** |
+| | | SET · 16 · saturada | −20,4 [−20,6; −19,5] | < 0,0001 | < 0,0001 | −47,7 (grande) | **rejeita H0** |
+| H-5 | M5 CPU | GET · 1 · 10 mil ops/s | +5,4 [−6,1; 25,2] | 0,30 | 1,00 | 0,66 (médio) | não rejeita H0 |
+| | | SET · 1 · 10 mil ops/s | −9,5 [−23,5; 17,8] | 0,66 | 1,00 | −0,26 (pequeno) | não rejeita H0 |
+
+**Leitura:**
+
+- **H-4 (memória) é a única hipótese rejeitada**, nas 4 condições: o Valkey usa cerca de 20% menos RSS, com IC estreito (±0,5 p.p.) e efeito enorme. As faixas dos dois softwares não se sobrepõem (docs/07, C1). A ressalva de construto K5 vale aqui: a diferença reflete principalmente o custo base do processo.
+- **H-1 a H-3 e H-5 não são rejeitadas.** Isso **não** mostra que os softwares são iguais. Com n = 5 o poder é quase nulo (docs/07, C1), e vários efeitos são de médios a grandes:
+  - **SET com *pipeline* 16:** vazão −14,4% e latência p50 +14,3%, com IC 95% que não inclui o zero, mas sem significância depois do Holm.
+  - **Direção consistente no SET:** nos dois *pipelines* o Valkey tem menos vazão e mais latência. Isso pede uma coleta com n = 50 antes de virar conclusão.
+- **Todos os 18 testes usaram o t de Welch.** Com n = 5 o Shapiro-Wilk não rejeitou a normalidade em nenhum dos 36 grupos. É a ameaça C5 do docs/07: com esse n, o Mann-Whitney nem conseguiria passar no Holm (C1).
+- **Sinal do g × sinal da diferença:** no M1 GET p=1 a mediana do Valkey é 1,3% maior, mas o g é negativo. O g compara médias, e a média do Valkey cai por causa de duas execuções lentas. A mediana é a referência do plano.
+- **IC por *bootstrap* com n = 5:** só há poucas medianas possíveis em cada reamostragem, então o IC é grosseiro e pode ficar assimétrico em torno da estimativa (por exemplo, M1 GET p=16: −3,0 [−5,6; 10,1]).
+
+### 6.6.5 Interação software × *pipeline*, H-6 (tarefa 14c)
+
+```bash
+python scripts/interacao.py --coleta completa   # results/completa/interacao.md, .csv e interacao_<métrica>.png
+```
+
+| Métrica | Comando | Dif. p=1 (%) | Dif. p=16 (%) | Dif. das dif. (p.p.) [IC 95%] | Método | p Holm | η²p | Conclusão |
+|---|---|---|---|---|---|---|---|---|
+| **M1 Vazão (H-6)** | GET | +1,3 | −3,0 | −4,4 [−16,6; 18,2] | ANOVA 2×2 | 0,66 | 0,012 (pequeno) | sem evidência de interação; inconclusivo |
+| | SET | −14,3 | −14,4 | −0,1 [−27,9; 12,3] | ART ANOVA | **0,012** | 0,384 (grande) | interação significativa, relevância incerta |
+| M2 Latência p50 (exploratória) | GET | 0,0 | +3,4 | +3,4 [−14,5; 11,8] | ANOVA 2×2 | 0,69 | 0,010 | sem evidência de interação; inconclusivo |
+| | SET | +11,2 | +14,3 | +3,0 [−9,8; 23,4] | ANOVA 2×2 | 0,16 | 0,181 | sem evidência de interação; inconclusivo |
+| M3 Latência p99 (exploratória) | GET | +17,6 | +1,3 | −16,4 [−90,8; 37,3] | ANOVA 2×2 | 1,00 | 0,009 | sem evidência de interação; inconclusivo |
+| | SET | +53,7 | +13,8 | −39,9 [−98,6; 28,6] | ANOVA 2×2 | 1,00 | 0,019 | sem evidência de interação; inconclusivo |
+
+Gráficos: `interacao_ops_s.png` (diferença Valkey − Redis por *pipeline*, com IC 95% e a faixa de ±5%), `interacao_lat_p50_ms.png`, `interacao_lat_p99_ms.png` e `interacao_vazao.png` (vazão mediana por *pipeline*, da 14a).
+
+**Decisão sobre H-6:**
+
+- **GET:** não se rejeita H0. A diferença Valkey − Redis passa de +1,3% (p=1) para −3,0% (p=16), mas o IC da diferença das diferenças vai de −16,6 a +18,2 p.p. O resultado é **inconclusivo**, e não "sem interação".
+- **SET:** a ART ANOVA rejeita H0 (p Holm = 0,012), mas **a interação não é sustentada pelas medianas**. O Valkey fica 14,3% e 14,4% abaixo do Redis nos dois *pipelines*, e a diferença das diferenças é de −0,1 p.p. O resultado depende de duas execuções extremas do Redis com *pipeline* 16 (`0045`, vazão +22%, e `0057`, −11%; seção 6.6.2). Sem elas, o p Holm sobe para **0,060** e a interação deixa de ser significativa, com a mesma diferença das diferenças (−0,1 p.p.). É a limitação da ART já prevista na seção 6.5 (o alinhamento usa médias). **Conclusão: no SET, o efeito do software na vazão parece não mudar com o *pipeline* (cerca de −14% nos dois), mas o IC largo (−27,9 a +12,3 p.p.) não permite afirmar isso.**
+- Nas métricas exploratórias (M2 e M3), nenhuma interação e todos os ICs passam de ±5 p.p.: inconclusivo.
+
+**Resposta a Q4** (*a diferença entre Valkey e Redis muda com o pipeline?*): com n = 5, não há evidência sólida de que mude. A única interação significativa (SET) vem de valores extremos e não aparece nas medianas. A pergunta fica em aberto até uma coleta com n = 50.
