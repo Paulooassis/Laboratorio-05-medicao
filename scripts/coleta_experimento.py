@@ -225,7 +225,7 @@ def executar(exec_: dict, args: argparse.Namespace, dir_raw: Path) -> dict:
         srv = info(nome, sw["cli"], "server")
         versao_rep = srv.get("valkey_version") or srv.get("redis_version", "")
 
-        dados = json.loads((dir_raw / f"{run_id}.json").read_text())
+        dados = json.loads((dir_raw / f"{run_id}.json").read_text(encoding="utf-8"))
         tot = dados["ALL STATS"]["Totals"]
         runtime = dados["ALL STATS"].get("Runtime", {})
         ini_carga = runtime.get("Start time", t0 * 1000) / 1000
@@ -344,6 +344,31 @@ def energia(sys_dir: Path = Path("/sys")) -> dict:
     }
 
 
+# Win32_Battery.BatteryStatus com o carregador ligado (2 = AC, 3 = carregada, 6-9 = carregando)
+_STATUS_NA_TOMADA = {"2", "3", "6", "7", "8", "9"}
+
+
+def powershell(comando: str) -> str:
+    return ler(["powershell", "-NoProfile", "-Command", comando])
+
+
+def energia_windows() -> dict:
+    """Equivalente do energia() no Windows: plano de energia ativo e carregador (Win32_Battery).
+
+    Nao ha governador de CPU no Windows; o plano de energia fica registrado nos metadados.
+    """
+    status = powershell("(Get-CimInstance Win32_Battery).BatteryStatus").split()
+    return {
+        "governador_cpu": "",
+        "perfil_energia": ler(["powercfg", "/getactivescheme"]),
+        "na_tomada": {f"bateria{i}": s in _STATUS_NA_TOMADA for i, s in enumerate(status)},
+    }
+
+
+def energia_atual() -> dict:
+    return energia_windows() if sys.platform == "win32" else energia()
+
+
 def metadados(args: argparse.Namespace, plano: list[dict]) -> dict:
     cpu_modelo = ""
     for linha in ler_arquivo("/proc/cpuinfo").splitlines():
@@ -354,6 +379,10 @@ def metadados(args: argparse.Namespace, plano: list[dict]) -> dict:
     for linha in ler_arquivo("/proc/meminfo").splitlines():
         if linha.startswith("MemTotal"):
             ram = f"{int(linha.split()[1]) / 2**20:.1f} GiB"
+    if sys.platform == "win32":
+        cpu_modelo = powershell("(Get-CimInstance Win32_Processor).Name")
+        mem = powershell("(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory")
+        ram = f"{int(mem) / 2**30:.1f} GiB" if mem.isdigit() else ""
     imagens = {}
     for img in [s["imagem"] for s in SOFTWARES.values()] + [IMAGEM_MEMTIER]:
         imagens[img] = ler(["docker", "image", "inspect", "--format", "{{index .RepoDigests 0}}", img])
@@ -371,8 +400,10 @@ def metadados(args: argparse.Namespace, plano: list[dict]) -> dict:
         "ambiente": {
             "so": platform.platform(), "python": platform.python_version(),
             "cpu": cpu_modelo, "cpus_logicas": os.cpu_count(), "ram": ram,
-            **energia(),
+            **energia_atual(),
             "docker": ler(["docker", "version", "--format", "{{.Server.Version}}"]),
+            "docker_vm": ler(["docker", "info", "--format",
+                              "{{.OperatingSystem}} | kernel {{.KernelVersion}} | {{.NCPU}} CPUs | {{.MemTotal}} bytes"]),
             "memtier": ler(["docker", "run", "--rm", IMAGEM_MEMTIER, "--version"]).splitlines()[:1],
             "git_commit": ler(["git", "-C", str(RAIZ), "rev-parse", "HEAD"]),
         },
@@ -451,7 +482,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, encerrar)
 
     # Ambiente (A1 do piloto) antes de rede, imagens e metadados: so le /sys, e rapido
-    amb = energia()
+    amb = energia_atual()
     problemas = problemas_ambiente(amb)
     if not amb["governador_cpu"]:
         log.warning("nao foi possivel ler o governador de CPU (so no Linux com cpufreq): confira a mao")
@@ -469,7 +500,7 @@ def main() -> int:
             docker("pull", img, timeout=900)
     meta = metadados(args, plano)
     meta["verificacao_ambiente"] = {"problemas": problemas, "ignorado": bool(problemas)}
-    (dir_raw / "metadados.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
+    (dir_raw / "metadados.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
     total = len(plano)
     inicio = time.monotonic()

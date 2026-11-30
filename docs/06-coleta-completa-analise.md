@@ -2,7 +2,7 @@
 
 Este documento cobre as tarefas 12 (coleta completa), 13 (validação), 14a (descritiva e gráficos) e 14c (interação com o *pipeline*). Os testes de hipótese de H-1 a H-5 (14b) e as ameaças à validade (15) estão em outras tarefas.
 
-> **Situação em 26/11/2026:** os scripts e o procedimento estão prontos e testados (pytest e uma rodada de ponta a ponta sobre os dados do piloto). **A coleta completa ainda não foi executada.** Ela exige ~6 h com a máquina do estudo parada (seção 6.1), o que não coube no prazo da sprint. As seções de resultados (6.6) serão preenchidas depois da coleta, com os mesmos comandos.
+> **Situação em 29/11/2026:** a coleta completa foi executada (seção 6.6), com **n = 5 por tratamento** e numa máquina diferente da do piloto. Os desvios do protocolo estão na seção 6.6.1. A análise (passo 3, exceto a validação) ainda não foi rodada sobre esses dados.
 
 ## 6.1 Tarefa 12: procedimento da coleta completa
 
@@ -115,7 +115,33 @@ Saídas: `interacao.md` / `.csv` e `interacao_<métrica>.png` (diferença Valkey
 *A preencher depois da coleta (seção 6.1, passos 1 a 3):*
 
 - [ ] Mini-piloto: critério de deriva e decisão de poder (APROVADO/REPROVADO)
-- [ ] Coleta completa: data, duração, execuções válidas e descartadas por motivo (`results/completa/validacao.md`)
+- [x] Coleta completa: data, duração, execuções válidas e descartadas por motivo (`results/completa/validacao.md`)
 - [ ] Critério de aceite da deriva (`results/completa/ordem.md`)
 - [ ] Descritiva por tratamento e gráficos principais (`descritiva.md`, `boxplot_*.png`, `ecdf_*.png`)
 - [ ] H-6: decisão por comando e diferença das diferenças com IC (`interacao.md`, `interacao_ops_s.png`)
+
+### 6.6.1 Coleta completa executada (29/11/2026)
+
+```bash
+python scripts/coleta_experimento.py --coleta completa --repeticoes 5 --taxa-fixa 10000
+python scripts/validacao_dados.py   --coleta completa
+```
+
+| Item | Valor |
+|---|---|
+| Data e duração | 29/11/2026, 20h03 às 20h46 (43 min) |
+| Execuções | 72 (12 de aquecimento + 12 tratamentos × 5), 72 com `status=ok`, nenhuma repetida |
+| Ordem | Blocos completos aleatorizados, semente `20261119`. Plano sorteado em `data/raw/completa/metadados.json` (`plano`) |
+| Validação | 60 válidas (5 por tratamento), 12 descartadas por desenho (aquecimento, V2), 0 descartadas por problema, 17 *outliers* sinalizados e não removidos |
+| Máquina | Notebook i5-1135G7 (4 núcleos / 8 threads), 7,7 GiB de RAM, Windows 11 (10.0.26200) na tomada, plano de energia "Samsung Mode" |
+| Docker | Docker Desktop 28.1.1, VM WSL2 (kernel 6.6.87.1) com 8 CPUs e 3,7 GiB. Servidor nas CPUs 0,4 e memtier nas 1-3,5-7, como no protocolo |
+| Imagens | Mesmas *tags* do protocolo. *Digests* em `metadados.json` (o de `redis:8.10.3` difere do registrado no piloto) |
+
+Os metadados (ambiente, checagem da tomada, parâmetros, plano e *commit*) ficam em `data/raw/completa/metadados.json`. O log de cada execução fica em `data/raw/completa/coleta.log`.
+
+**Desvios do protocolo (docs/05), a tratar nas ameaças à validade (tarefa 15):**
+
+1. **n = 5 por tratamento, e não 50.** O n foi reduzido por causa do tempo de máquina disponível. Com isso, o poder estatístico fica abaixo do planejado na simulação da S02.
+2. **Mini-piloto não executado.** Os portões de deriva e de poder (passo 1) não foram aplicados antes da coleta.
+3. **Outra máquina e outro sistema operacional.** A coleta rodou em Windows 11 com o Docker numa VM WSL2, e não no Linux nativo do piloto. A CPU é o mesmo modelo, mas há menos RAM. Não existe governador de CPU no Windows: o coletor conferiu a tomada (`Win32_Battery`) e registrou o plano de energia ativo. Os resultados não devem ser comparados diretamente com os do piloto.
+4. **Carga fixa a 10.000 ops/s, e não 50.000.** Num teste curto nesta máquina, a vazão saturada com *pipeline* 1 ficou entre ~24 e ~43 mil ops/s, de modo que 50 mil ops/s também saturaria. Com 10 mil ops/s, a CPU ficou em ~22–26%, abaixo do teto, como a condição pede.
