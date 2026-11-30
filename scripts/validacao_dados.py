@@ -43,6 +43,12 @@ from pathlib import Path
 import pandas as pd
 
 RAIZ = Path(__file__).resolve().parent.parent
+
+# Console do Windows (cp1252) nao imprime "−" e "×": forca UTF-8 na saida.
+for _fluxo in (sys.stdout, sys.stderr):
+    if hasattr(_fluxo, "reconfigure"):
+        _fluxo.reconfigure(encoding="utf-8")
+
 METRICAS = ["ops_s", "lat_p50_ms", "lat_p99_ms", "mem_rss_mib", "cpu_medio_pct"]
 TRATAMENTO = ["software", "comando", "pipeline", "taxa"]
 TOLERANCIA_TAXA = 0.05
