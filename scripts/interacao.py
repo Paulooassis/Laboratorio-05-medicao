@@ -49,6 +49,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analise import CORES, SEMENTE, com_taxa, dif_pct_boot, fmt, holm  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
+
+# Console do Windows (cp1252) nao imprime "−" e "×": forca UTF-8 na saida.
+for _fluxo in (sys.stdout, sys.stderr):
+    if hasattr(_fluxo, "reconfigure"):
+        _fluxo.reconfigure(encoding="utf-8")
+
 METRICAS = {
     "ops_s": ("M1", "Vazão", True),          # (id, nome, hipotese formal H-6)
     "lat_p50_ms": ("M2", "Latência p50", False),

@@ -51,6 +51,12 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
+
+# Console do Windows (cp1252) nao imprime "−" e "×": forca UTF-8 na saida.
+for _fluxo in (sys.stdout, sys.stderr):
+    if hasattr(_fluxo, "reconfigure"):
+        _fluxo.reconfigure(encoding="utf-8")
+
 METRICAS = {
     "ops_s": "M1 Vazão",
     "lat_p50_ms": "M2 Latência p50",

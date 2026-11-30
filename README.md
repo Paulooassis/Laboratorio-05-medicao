@@ -150,7 +150,7 @@ pip install -r requirements-dev.txt
 python3 -m pytest
 ```
 
-No Windows, troque `python3` por `py`. Ajuste `--cpus-servidor` e `--cpus-cliente` à topologia da sua máquina (`lscpu -e` no Linux). Detalhes de cada script, opções e saídas: [scripts/README.md](scripts/README.md).
+No Windows, troque `python3` por `py`. A coleta (`coleta_experimento.py`) confere a tomada e o governador de CPU em `/sys`, que só existe no Linux: no Windows ela só avisa que não conseguiu conferir (confira a mão) e segue, como na coleta completa. Os scripts de análise forçam a saída em UTF-8, então rodam também no console do Windows. Ao refazer a análise, os `.md` saem idênticos aos versionados, e os `.csv` diferem só por ruído de ponto flutuante (~1e-9). Ajuste `--cpus-servidor` e `--cpus-cliente` à topologia da sua máquina (`lscpu -e` no Linux). Detalhes de cada script, opções e saídas: [scripts/README.md](scripts/README.md).
 
 ## Estrutura do repositório
 
