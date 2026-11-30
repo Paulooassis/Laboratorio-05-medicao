@@ -1,0 +1,37 @@
+data_coleta,software,criterio,fonte,metrica,valor,unidade,url,observacao
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,Docker Hub,pulls_total,11803296866,pulls,https://hub.docker.com/v2/repositories/library/redis/,imagem library/redis
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,Docker Hub,estrelas_docker_hub,13637,estrelas,https://hub.docker.com/v2/repositories/library/redis/,imagem library/redis
+2026-11-29T21:17:32-03:00,Redis,em_operacao,Docker Hub,imagem_ultima_atualizacao,2026-11-27T03:06:28.201513Z,data ISO 8601,https://hub.docker.com/v2/repositories/library/redis/,imagem library/redis
+2026-11-29T21:17:32-03:00,Redis,real,GitHub API,estrelas_github,77785,estrelas,https://api.github.com/repos/redis/redis,apenas evidencia de adocao; o repositorio nao e objeto de pesquisa
+2026-11-29T21:17:32-03:00,Redis,real,GitHub API,forks_github,24977,forks,https://api.github.com/repos/redis/redis,
+2026-11-29T21:17:32-03:00,Redis,em_operacao,GitHub API,ultimo_release_versao,8.12.0,versao,https://api.github.com/repos/redis/redis/releases/latest,
+2026-11-29T21:17:32-03:00,Redis,em_operacao,GitHub API,ultimo_release_data,2026-11-22T12:50:51Z,data ISO 8601,https://api.github.com/repos/redis/redis/releases/latest,
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,PyPI Stats,downloads_cliente_python_ultimo_mes,250312655,downloads/mes,https://pypistats.org/api/packages/redis/recent,cliente oficial em Python: pacote 'redis'
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,npm,downloads_npm_ultimo_mes[redis],88679125,downloads/mes,https://api.npmjs.org/downloads/point/last-month/redis,"cliente Node.js 'redis', periodo 2026-10-30 a 2026-11-28"
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,npm,downloads_npm_ultimo_mes[ioredis],182578681,downloads/mes,https://api.npmjs.org/downloads/point/last-month/ioredis,"cliente Node.js 'ioredis', periodo 2026-10-30 a 2026-11-28"
+2026-11-29T21:17:32-03:00,Redis,em_operacao,Homebrew,versao_estavel_homebrew,8.12.0,versao,https://formulae.brew.sh/api/formula/redis.json,
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,Homebrew,instalacoes_homebrew_30d,23291,instalacoes,https://formulae.brew.sh/api/formula/redis.json,apenas macOS/Linux via Homebrew (subestima o total)
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,Homebrew,instalacoes_homebrew_365d,339707,instalacoes,https://formulae.brew.sh/api/formula/redis.json,apenas macOS/Linux via Homebrew (subestima o total)
+2026-11-29T21:17:32-03:00,Redis,em_operacao,endoflife.date,versoes_mantidas,8.12;8.10;8.8;8.2;8.0;7.4;7.2;6.2,ciclos de versao,https://endoflife.date/api/redis.json,ciclos sem data de fim de suporte vencida na data da coleta
+2026-11-29T21:17:32-03:00,Redis,em_operacao,endoflife.date,versao_mais_recente,8.12.0,versao,https://endoflife.date/api/redis.json,
+2026-11-29T21:17:32-03:00,Redis,em_operacao,endoflife.date,versao_mais_recente_data,2026-11-22,data,https://endoflife.date/api/redis.json,
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,DB-Engines,posicao_ranking[Overall],8,posicao (ordinal),https://db-engines.com/en/system/Redis,"ranking de popularidade, atualizado mensalmente"
+2026-11-29T21:17:32-03:00,Redis,alto_impacto,DB-Engines,posicao_ranking[Key-value stores],1,posicao (ordinal),https://db-engines.com/en/system/Redis,"ranking de popularidade, atualizado mensalmente"
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,Docker Hub,pulls_total,438133062,pulls,https://hub.docker.com/v2/repositories/valkey/valkey/,imagem valkey/valkey
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,Docker Hub,estrelas_docker_hub,140,estrelas,https://hub.docker.com/v2/repositories/valkey/valkey/,imagem valkey/valkey
+2026-11-29T21:17:32-03:00,Valkey,em_operacao,Docker Hub,imagem_ultima_atualizacao,2026-11-29T02:22:54.460171Z,data ISO 8601,https://hub.docker.com/v2/repositories/valkey/valkey/,imagem valkey/valkey
+2026-11-29T21:17:32-03:00,Valkey,real,GitHub API,estrelas_github,27929,estrelas,https://api.github.com/repos/valkey-io/valkey,apenas evidencia de adocao; o repositorio nao e objeto de pesquisa
+2026-11-29T21:17:32-03:00,Valkey,real,GitHub API,forks_github,1509,forks,https://api.github.com/repos/valkey-io/valkey,
+2026-11-29T21:17:32-03:00,Valkey,em_operacao,GitHub API,ultimo_release_versao,9.2.1,versao,https://api.github.com/repos/valkey-io/valkey/releases/latest,
+2026-11-29T21:17:32-03:00,Valkey,em_operacao,GitHub API,ultimo_release_data,2026-11-26T06:15:51Z,data ISO 8601,https://api.github.com/repos/valkey-io/valkey/releases/latest,
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,PyPI Stats,downloads_cliente_python_ultimo_mes,6154299,downloads/mes,https://pypistats.org/api/packages/valkey/recent,cliente oficial em Python: pacote 'valkey'
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,npm,downloads_npm_ultimo_mes[iovalkey],4445959,downloads/mes,https://api.npmjs.org/downloads/point/last-month/iovalkey,"cliente Node.js 'iovalkey', periodo 2026-10-30 a 2026-11-28"
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,npm,downloads_npm_ultimo_mes[@valkey/valkey-glide],3406023,downloads/mes,https://api.npmjs.org/downloads/point/last-month/@valkey/valkey-glide,"cliente Node.js '@valkey/valkey-glide', periodo 2026-10-30 a 2026-11-28"
+2026-11-29T21:17:32-03:00,Valkey,em_operacao,Homebrew,versao_estavel_homebrew,9.2.1,versao,https://formulae.brew.sh/api/formula/valkey.json,
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,Homebrew,instalacoes_homebrew_30d,2014,instalacoes,https://formulae.brew.sh/api/formula/valkey.json,apenas macOS/Linux via Homebrew (subestima o total)
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,Homebrew,instalacoes_homebrew_365d,14673,instalacoes,https://formulae.brew.sh/api/formula/valkey.json,apenas macOS/Linux via Homebrew (subestima o total)
+2026-11-29T21:17:32-03:00,Valkey,em_operacao,endoflife.date,versoes_mantidas,9.2;9.1;9.0;8.1;8.0;7.2,ciclos de versao,https://endoflife.date/api/valkey.json,ciclos sem data de fim de suporte vencida na data da coleta
+2026-11-29T21:17:32-03:00,Valkey,em_operacao,endoflife.date,versao_mais_recente,9.2.1,versao,https://endoflife.date/api/valkey.json,
+2026-11-29T21:17:32-03:00,Valkey,em_operacao,endoflife.date,versao_mais_recente_data,2026-11-26,data,https://endoflife.date/api/valkey.json,
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,DB-Engines,posicao_ranking[Overall],87,posicao (ordinal),https://db-engines.com/en/system/Valkey,"ranking de popularidade, atualizado mensalmente"
+2026-11-29T21:17:32-03:00,Valkey,alto_impacto,DB-Engines,posicao_ranking[Key-value stores],12,posicao (ordinal),https://db-engines.com/en/system/Valkey,"ranking de popularidade, atualizado mensalmente"
