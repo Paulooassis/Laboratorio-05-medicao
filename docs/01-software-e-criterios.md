@@ -16,6 +16,8 @@
 
 ## 1.2 Evidências dos três critérios
 
+> **Atualização em 29/11/2026:** as evidências foram coletadas de novo no fim do estudo. Os números novos, comparados com os desta seção, e a estimativa de impacto estão no [docs/08](08-impacto.md).
+
 Todos os números abaixo foram consultados em **17/11/2026** nas fontes indicadas. A coleta foi automatizada pelo script `scripts/coleta_impacto.py` (tarefa 4), que grava os mesmos números, com a URL e a data, em `data/impacto/`.
 
 ### Critério 1: Real
