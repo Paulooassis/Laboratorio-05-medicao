@@ -57,19 +57,19 @@ Por que não os outros caminhos: [docs/02, seção 2.3](docs/02-pergunta-gqm-cam
 
 GQM completo, Goodhart/McNamara e escalas: [docs/02](docs/02-pergunta-gqm-caminho-categorias.md) e [docs/03](docs/03-metricas-hipoteses-planos.md).
 
-### 5. As 7 categorias de pesquisa (v1)
+### 5. As 7 categorias de pesquisa (v2, revisadas após a coleta)
 
 | Categoria | Classificação | Justificativa resumida |
 |---|---|---|
-| Natureza | Aplicada | Apoia uma decisão prática (manter ou migrar) |
-| Objetivos | Explicativa | Busca a relação de causa entre o software e o desempenho |
-| Abordagem | Quantitativa | Métricas numéricas, estatística descritiva e testes de hipótese |
-| Procedimentos | Experimental (controlado) + documental | O grupo manipula o software e controla o resto; impacto vem de fontes públicas |
-| Tempo | Transversal | Uma janela curta, com as versões de novembro de 2026 |
-| Controle | Laboratório (*in vitro*) | Ambiente totalmente controlado: alta validade interna, externa limitada |
-| Nível de evidência | Alto para causa no contexto testado | Experimento com repetição e aleatorização, mas não substitui medição em produção |
+| Natureza | Aplicada | Gerou uma recomendação prática para quem decide entre manter e migrar (docs/08) |
+| Objetivos | Explicativa no desenho, em parte exploratória nos resultados | A causa só foi sustentada para a memória. Vazão, latência, CPU e interação ficaram como indícios (n = 5) |
+| Abordagem | Quantitativa | Métricas numéricas, IC, testes com Holm, tamanhos de efeito e simulação de poder |
+| Procedimentos | Experimental (fatorial, blocos aleatorizados) + documental | Software manipulado e ordem sorteada; adoção coletada por script em 17/11 e 29/11 |
+| Tempo | Transversal | Uma sessão de coleta; as versões medidas já foram superadas (Redis 8.12.0, Valkey 9.2.1) |
+| Controle | Laboratório (*in vitro*), controle parcial | Windows + WSL2, sem mini-piloto; critério de deriva REPROVADO |
+| Nível de evidência | Moderado a alto para memória; baixo para o resto | n = 5: poder quase nulo, exceto para efeitos muito grandes |
 
-Justificativas completas: [docs/02, seção 2.4](docs/02-pergunta-gqm-caminho-categorias.md#24-classificação-nas-7-categorias-de-pesquisa-v1). Serão revisadas na S03.
+Na v1 (S01), Objetivos era "Explicativa", Controle era "totalmente controlado" e o Nível de evidência era "Alto para causa no contexto testado". Justificativas completas da v1 e da v2: [docs/02, seções 2.4 e 2.4.1](docs/02-pergunta-gqm-caminho-categorias.md#24-classificação-nas-7-categorias-de-pesquisa-v1).
 
 ### 6. Hipóteses, plano de coleta e plano de análise
 

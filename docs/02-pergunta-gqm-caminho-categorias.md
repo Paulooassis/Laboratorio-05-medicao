@@ -80,9 +80,26 @@ Os números de impacto (M6–M8) vêm de fontes públicas e são coletados por s
 
 > Versão 1 (Sprint 1). A classificação será revisada na Sprint 3, depois da coleta completa.
 
+### 2.4.1 Revisão das 7 categorias conforme o estudo executado (v2, 29/11/2026)
+
+A v1 descrevia o estudo **planejado**. A v2 classifica o estudo **executado**: a coleta completa com n = 5 por tratamento, numa máquina Windows com Docker em WSL2, sem o mini-piloto ([docs/06, 6.6.1](06-coleta-completa-analise.md#661-coleta-completa-executada-29112026)), as ameaças à validade ([docs/07](07-ameacas-validade.md)) e a estimativa de impacto ([docs/08](08-impacto.md)).
+
+| Categoria | v1 (planejado) | **v2 (executado)** | Mudou? | Justificativa atualizada |
+|---|---|---|---|---|
+| **Natureza** | Aplicada | **Aplicada** | Não | O resultado foi traduzido numa recomendação para quem decide entre os dois softwares (docs/08, 8.3): a memória base cai ~20%, não há diferença detectável na leitura e há um sinal de −14% na escrita a confirmar. Não se propôs teoria nova. |
+| **Objetivos** | Explicativa | **Explicativa no desenho, com resultados em parte exploratórios** | Sim | O desenho continua explicativo: o software foi manipulado e a ordem foi aleatorizada para atribuir as diferenças à troca de software. Mas, com n = 5, só a memória (H-4) teve a relação de causa sustentada. Em vazão, latência e CPU (H-1 a H-3 e H-5) e na interação com o *pipeline* (H-6), o estudo só **descreve e levanta hipóteses** (por exemplo, −14% na vazão do `SET`), sem confirmá-las (docs/06, 6.6.4 e 6.6.5). |
+| **Abordagem** | Quantitativa | **Quantitativa** | Não | Todas as métricas são numéricas (ops/s, ms, MiB, % de CPU, *pulls*, downloads). A análise usa estatística descritiva, IC por *bootstrap*, testes de hipótese com Holm, tamanhos de efeito, ANOVA/ART e simulação de poder. |
+| **Procedimentos** | Experimental (controlado), com apoio documental | **Experimental (fatorial com blocos aleatorizados), com apoio documental** | Não (detalhada) | Foi executado como planejado: 12 tratamentos, contêiner novo por execução, ordem em blocos completos sorteados com semente registrada e aquecimento descartado (72 execuções). O apoio documental foram duas coletas de evidências públicas de adoção (17/11 e 29/11), feitas por script. Os desvios (n = 5, outra máquina, carga fixa de 10 mil ops/s) afetam o **controle** e o **nível de evidência**, e não o tipo de procedimento: o fator continuou manipulado e aleatorizado. |
+| **Tempo** | Transversal | **Transversal** | Não | A coleta experimental foi uma sessão única de 43 min. As duas coletas documentais, com 12 dias de intervalo, são retratos usados para atualizar a evidência, e não um acompanhamento longitudinal. O caráter de retrato ficou evidente durante o estudo: o Redis 8.12.0 e o Valkey 9.2.1 saíram antes do fim, e o resultado vale para 8.10.3 × 9.1.3. |
+| **Controle** | Laboratório (*in vitro*), totalmente controlado | **Laboratório (*in vitro*), com controle parcial** | Sim | Continua *in vitro*: carga sintética, rede local do Docker, CPUs fixadas e contêineres isolados. Mas o controle ficou abaixo do planejado. A coleta rodou em Windows com Docker em WSL2, sem governador de CPU, sem mini-piloto, com a bateria carregando e com editor e terminal abertos. O critério de deriva saiu REPROVADO (5 execuções isoladas, sem tendência; docs/07, I1 e I2). A aleatorização em blocos reduz, mas não elimina, o efeito disso. |
+| **Nível de evidência** | Alto para causalidade no contexto testado | **Moderado a alto para a memória; baixo para vazão, latência, CPU e interação** | Sim | A v1 supunha n = 50 e ambiente limpo. Com n = 5, nenhum Mann-Whitney pode passar no Holm, e o poder para 5% de diferença é quase nulo (docs/07, C1). A memória é a exceção: as faixas dos dois softwares não se sobrepõem em nenhuma condição. Ainda assim, ela vale para bases pequenas (docs/07, K5). Para as demais métricas, a evidência é indicativa. A generalização continua limitada a esta máquina, estas versões e esta carga (docs/07, 7.4). |
+
+**Em resumo:** o estudo continua aplicado, quantitativo, experimental com apoio documental, transversal e de laboratório. O que mudou com a execução foi **quanto** ele consegue afirmar. O controle foi parcial, e o nível de evidência é alto só para a memória. Por isso os objetivos explicativos só foram alcançados em parte. Repetir a coleta com n = 50 numa máquina Linux (docs/06, 6.1) levaria a classificação de volta à v1.
+
 ## 2.5 Checklist de entrega
 
 - [x] Pergunta de pesquisa escrita (2.1)
 - [x] GQM completo: objetivo no template de Basili, perguntas e métricas (2.2)
 - [x] Caminho do estudo escolhido e justificado (2.3)
 - [x] 7 categorias classificadas, cada uma com justificativa, v1 (2.4)
+- [x] 7 categorias revisadas conforme o estudo executado, com justificativa atualizada, v2 (2.4.1)
