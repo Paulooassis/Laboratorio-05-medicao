@@ -46,7 +46,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analise import CORES, SEMENTE, com_taxa, fmt, holm  # noqa: E402
+from analise import CORES, SEMENTE, com_taxa, dif_pct_boot, fmt, holm  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 METRICAS = {
@@ -113,13 +113,6 @@ def art_interacao(y: np.ndarray, a: np.ndarray, b: np.ndarray) -> dict[str, floa
 
 def magnitude_eta2p(e: float) -> str:
     return "desprezível" if e < 0.01 else "pequeno" if e < 0.06 else "médio" if e < 0.14 else "grande"
-
-
-def dif_pct_boot(r: np.ndarray, v: np.ndarray, rng: np.random.Generator, b: int) -> np.ndarray:
-    """Distribuicao bootstrap de 100 * (mediana Valkey - mediana Redis) / mediana Redis."""
-    med_r = np.median(rng.choice(r, size=(b, len(r)), replace=True), axis=1)
-    med_v = np.median(rng.choice(v, size=(b, len(v)), replace=True), axis=1)
-    return 100 * (med_v - med_r) / med_r
 
 
 def interacao(df: pd.DataFrame, b_boot: int = 10_000) -> pd.DataFrame:

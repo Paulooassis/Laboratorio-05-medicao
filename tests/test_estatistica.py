@@ -289,3 +289,15 @@ def test_tendencia_detecta_deriva_crescente():
     tend = diag.tendencia(diag.desvios(df))
     todos = tend[(tend["metrica"] == "M2 Latência p50") & (tend["grupo"] == "Todos")].iloc[0]
     assert todos["rho"] > 0.5 and todos["p"] < 0.01
+
+
+def test_testes_reporta_ic95_da_diferenca():
+    tst = analise.testes(dados_sinteticos(n=30))
+    assert (tst["ic95_dif_inf"] <= tst["dif_mediana_pct"]).all()
+    assert (tst["dif_mediana_pct"] <= tst["ic95_dif_sup"]).all()
+    mem = tst[tst["metrica"] == "M4"]
+    assert ((mem["ic95_dif_inf"] > -21) & (mem["ic95_dif_sup"] < -19)).all()  # memoria: -20%
+    outras = tst[tst["metrica"] != "M4"]
+    assert ((outras["ic95_dif_inf"] > -5) & (outras["ic95_dif_sup"] < 5)).all()  # sem efeito: IC dentro de +-5%
+    md = analise.tabela_md(analise.descritiva(dados_sinteticos()), tst, "teste")[1]
+    assert "IC 95% dif. (%)" in md

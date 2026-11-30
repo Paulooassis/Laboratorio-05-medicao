@@ -10,7 +10,7 @@ Segue o plano de analise (docs/03-metricas-hipoteses-planos.md, secao 3.5):
    para a vazao (o teste da interacao, H-6, fica no interacao.py).
 3. Testes por condicao (Redis x Valkey): Shapiro-Wilk em cada grupo -> t de Welch
    (os dois normais) ou Mann-Whitney U (bilateral); tamanho do efeito (g de Hedges
-   ou delta de Cliff); diferenca percentual das medianas; p ajustado por
+   ou delta de Cliff); diferenca percentual das medianas com IC 95% por bootstrap; p ajustado por
    Holm-Bonferroni sobre a familia de testes:
    - com a condicao de carga fixa (taxa > 0, desenho da S02): M1-M4 nas 4
      condicoes saturadas e M5 so na carga fixa = 18 testes. Na carga saturada a
@@ -94,6 +94,13 @@ def descritiva(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
+def dif_pct_boot(r: np.ndarray, v: np.ndarray, rng: np.random.Generator, b: int) -> np.ndarray:
+    """Distribuicao bootstrap de 100 * (mediana Valkey - mediana Redis) / mediana Redis."""
+    med_r = np.median(rng.choice(r, size=(b, len(r)), replace=True), axis=1)
+    med_v = np.median(rng.choice(v, size=(b, len(v)), replace=True), axis=1)
+    return 100 * (med_v - med_r) / med_r
+
+
 def cliff_delta(a: np.ndarray, b: np.ndarray) -> float:
     """delta = P(a > b) - P(a < b). Positivo: a (Valkey) tende a ser maior."""
     dif = a[:, None] - b[None, :]
@@ -135,8 +142,9 @@ def metricas_testadas(taxa: int, tem_carga_fixa: bool) -> list[str]:
     return [m for m in METRICAS if not (tem_carga_fixa and m == "cpu_medio_pct")]
 
 
-def testes(df: pd.DataFrame) -> pd.DataFrame:
+def testes(df: pd.DataFrame, b_boot: int = 10_000) -> pd.DataFrame:
     df = com_taxa(df)
+    rng = np.random.default_rng(SEMENTE)
     linhas = []
     tem_carga_fixa = bool((df["taxa"] > 0).any())
     for (cmd, pipe, taxa), g in df.groupby(CONDICAO):
@@ -158,11 +166,13 @@ def testes(df: pd.DataFrame) -> pd.DataFrame:
                 efeito, nome_ef = cliff_delta(v, r), "delta de Cliff"
                 mag = magnitude_cliff(efeito)
             med_r, med_v = np.median(r), np.median(v)
+            ic_inf, ic_sup = np.percentile(dif_pct_boot(r, v, rng, b_boot), [2.5, 97.5])
             linhas.append(dict(
                 metrica=mid, nome=nome, comando=cmd, pipeline=pipe, taxa=taxa,
                 n_redis=len(r), n_valkey=len(v),
                 mediana_redis=med_r, mediana_valkey=med_v,
                 dif_mediana_pct=100 * (med_v - med_r) / med_r,
+                ic95_dif_inf=ic_inf, ic95_dif_sup=ic_sup,
                 shapiro_p_redis=p_sw_r, shapiro_p_valkey=p_sw_v, teste=teste, p=p,
                 tamanho_efeito=nome_ef, efeito=efeito, magnitude=mag,
                 delta_cliff=cliff_delta(v, r)))
@@ -260,12 +270,14 @@ def tabela_md(desc: pd.DataFrame, tst: pd.DataFrame, coleta: str) -> tuple[str, 
                  f"{fmt(r.media)} | {fmt(r.mediana)} | {fmt(r.dp)} | {fmt(r.cv_pct)} | {fmt(r['min'])} | "
                  f"{fmt(r['max'])} | {fmt(r.iqr)} | [{fmt(r.ic95_mediana_inf)}; {fmt(r.ic95_mediana_sup)}] |")
     t = ["# Testes Redis × Valkey: coleta `" + coleta + "`", "",
-         "Diferença = (mediana Valkey − mediana Redis) / mediana Redis. Efeito positivo: Valkey maior.", "",
-         "| Métrica | Comando | Pipeline | Carga | Med. Redis | Med. Valkey | Dif. (%) | Teste | p | p Holm | Efeito | Magnitude |",
-         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+         "Diferença = (mediana Valkey − mediana Redis) / mediana Redis, com IC 95% por *bootstrap* "
+         "(10.000 reamostragens). Efeito positivo: Valkey maior. p Holm: ajustado por Holm-Bonferroni "
+         "sobre toda a família de testes.", "",
+         "| Métrica | Comando | Pipeline | Carga | Med. Redis | Med. Valkey | Dif. (%) | IC 95% dif. (%) | Teste | p | p Holm | Efeito | Magnitude |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for _, r in (tst.sort_values(["metrica", *CONDICAO]) if not tst.empty else tst).iterrows():
         t.append(f"| {r.metrica} {r.nome} | {r.comando} | {r.pipeline} | {rotulo_carga(r.taxa)} | "
-                 f"{fmt(r.mediana_redis)} | {fmt(r.mediana_valkey)} | {fmt(r.dif_mediana_pct, 1)} | {r.teste} | {fmt(r.p, 4)} | "
+                 f"{fmt(r.mediana_redis)} | {fmt(r.mediana_valkey)} | {fmt(r.dif_mediana_pct, 1)} | [{fmt(r.ic95_dif_inf, 1)}; {fmt(r.ic95_dif_sup, 1)}] | {r.teste} | {fmt(r.p, 4)} | "
                  f"{fmt(r.p_holm, 4)} | {r.tamanho_efeito} = {fmt(r.efeito)} | {r.magnitude} |")
     return "\n".join(d) + "\n", "\n".join(t) + "\n"
 
