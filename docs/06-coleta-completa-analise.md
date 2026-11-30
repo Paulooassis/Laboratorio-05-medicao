@@ -63,7 +63,7 @@ Os dados do mini-piloto também são versionados (`minipiloto`), mas não entram
 `validacao_dados.py` aplica as regras V1 a V10 ([scripts/README.md](../scripts/README.md#validacao_dadospy-validação-dos-dados)). O que mudou nesta tarefa:
 
 - **Registros inválidos documentados um a um.** O `validacao.md` passou a ter a seção "Execuções descartadas por problema", com o `run_id` e o motivo de cada execução descartada (aquecimento à parte). O mesmo vai para o `validacao.json` (`descartados_detalhe`). Antes só havia a contagem por motivo.
-- **Outliers:** continuam só sinalizados (coluna `outliers` e tabela no `validacao.md`), sem remoção automática.
+- **Outliers:** continuam só sinalizados, sem remoção automática. Ficam na coluna `outliers` do CSV validado e numa tabela do `validacao.md`. Desde a coleta completa, cada um também vai para `results/<coleta>/outliers.csv`, com o valor, a mediana do tratamento e as cercas de Tukey, para a discussão das ameaças à validade.
 - **Execuções repetidas:** quando uma execução é inválida, o coletor a repete. A tentativa inválida fica no CSV, descartada pela V1, e a válida entra com o mesmo tratamento e a mesma repetição.
 
 ## 6.3 Tarefa 14a: estatística descritiva e gráficos
@@ -145,3 +145,26 @@ Os metadados (ambiente, checagem da tomada, parâmetros, plano e *commit*) ficam
 2. **Mini-piloto não executado.** Os portões de deriva e de poder (passo 1) não foram aplicados antes da coleta.
 3. **Outra máquina e outro sistema operacional.** A coleta rodou em Windows 11 com o Docker numa VM WSL2, e não no Linux nativo do piloto. A CPU é o mesmo modelo, mas há menos RAM. Não existe governador de CPU no Windows: o coletor conferiu a tomada (`Win32_Battery`) e registrou o plano de energia ativo. Os resultados não devem ser comparados diretamente com os do piloto.
 4. **Carga fixa a 10.000 ops/s, e não 50.000.** Num teste curto nesta máquina, a vazão saturada com *pipeline* 1 ficou entre ~24 e ~43 mil ops/s, de modo que 50 mil ops/s também saturaria. Com 10 mil ops/s, a CPU ficou em ~22–26%, abaixo do teto, como a condição pede.
+
+### 6.6.2 Validação da coleta completa
+
+```bash
+python scripts/validacao_dados.py --coleta completa
+```
+
+| Item | Resultado |
+|---|---|
+| Dados processados | `data/processed/completa_execucoes.csv` (72 linhas, como o coletor gravou) e `data/processed/completa_validado.csv` (as mesmas 72 linhas, mais `valido`, `motivo_descarte` e `outliers`) |
+| Válidas | 60, 5 em cada um dos 12 tratamentos. Nenhum tratamento ficou incompleto |
+| Inválidas | 12, todas de aquecimento (V2, descartadas por desenho). Nenhuma execução foi descartada por problema (V1, V3–V10) e nenhuma foi repetida pelo coletor. A lista com o motivo de cada uma está em `results/completa/validacao.md` e `validacao.json` |
+| *Outliers* | 30 sinalizações (execução × métrica) em 17 execuções, **nenhuma removida**. Detalhe em `results/completa/outliers.csv` |
+
+**Leitura dos *outliers*.** Com n = 5 por tratamento, o IQR é estreito e as cercas de Tukey sinalizam desvios pequenos. Por exemplo, a CPU de `0023-redis-get-p1-t1` (100,80%) fica fora das cercas [100,65; 100,72]. Só três execuções se afastam de forma relevante na prática:
+
+| Execução | O que aconteceu |
+|---|---|
+| `0045-redis-set-p16-t1` | Vazão 22% acima da mediana do tratamento (695 mil × 568 mil ops/s), com latências menores |
+| `0057-redis-set-p16-t1` | Vazão 11% abaixo da mediana (505 mil ops/s), com p99 21% maior |
+| `0052-valkey-set-p1-fixa-t1` | Na carga fixa, p99 de 28,3 ms contra a mediana de 16,1 ms, e vazão 2,3% abaixo da taxa (ainda dentro da tolerância de ±5% da V10) |
+
+As três ficam na análise. Por isso os testes não paramétricos (Mann-Whitney) e a mediana são as referências do plano, e o efeito desses valores é discutido nas ameaças à validade de conclusão (tarefa 15).

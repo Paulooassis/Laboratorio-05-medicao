@@ -237,3 +237,13 @@ def test_carga_fixa_e_saturada_sao_tratamentos_diferentes():
     """A mesma repeticao em carga fixa e saturada nao e duplicidade (V5)."""
     df = como_csv(execucao(run_id="a", taxa=0), execucao(run_id="b", taxa=50_000, ops_s=50_000.0))
     assert validar(df, META)["valido"].all()
+
+
+def test_outlier_detalhado_com_valor_e_cercas():
+    vazoes = [118_000, 118_500, 117_800, 118_200, 90_000]
+    df = como_csv(*[execucao(run_id=f"r{i}", repeticao=i, ops_s=v) for i, v in enumerate(vazoes)])
+    r = resumo(validar(df, META), META)
+    [o] = r["outliers_por_metrica"]
+    assert (o["run_id"], o["metrica"], o["valor"], o["lado"]) == ("r4", "ops_s", 90_000, "abaixo")
+    assert o["valor"] < o["lim_inf"] < o["mediana"] < o["lim_sup"]
+    assert "| `r4` | ops_s | 90000.000 |" in em_markdown(r)

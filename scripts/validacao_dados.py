@@ -27,6 +27,7 @@ Saidas:
   data/processed/<coleta>_validado.csv   todas as linhas + valido, motivo, outliers
   results/<coleta>/validacao.json        resumo (total, validas, descartadas, motivos)
   results/<coleta>/validacao.md          o mesmo resumo em Markdown
+  results/<coleta>/outliers.csv          um outlier por linha: execucao, metrica, valor e cercas
 
 Uso:
     python3 scripts/validacao_dados.py --coleta piloto
@@ -99,14 +100,32 @@ def validar(df: pd.DataFrame, meta: dict) -> pd.DataFrame:
 
     # Outliers (apenas sinalizados)
     df["outliers"] = ""
-    for _, g in df[df["valido"]].groupby(TRATAMENTO):
-        for m in METRICAS:
-            q1, q3 = g[m].quantile([0.25, 0.75])
-            iqr = q3 - q1
-            fora = g[(g[m] < q1 - 1.5 * iqr) | (g[m] > q3 + 1.5 * iqr)].index
-            for i in fora:
-                df.at[i, "outliers"] = (df.at[i, "outliers"] + " " + m).strip()
+    for o in outliers_detalhe(df).itertuples():
+        df.at[o.indice, "outliers"] = (df.at[o.indice, "outliers"] + " " + o.metrica).strip()
     return df
+
+
+def cercas(x: pd.Series) -> tuple[float, float]:
+    """Cercas de Tukey: [Q1 - 1,5*IQR, Q3 + 1,5*IQR]."""
+    q1, q3 = x.quantile([0.25, 0.75])
+    return q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+
+
+COLUNAS_OUTLIER = ["indice", "run_id", *TRATAMENTO, "metrica", "valor", "mediana", "lim_inf", "lim_sup", "lado"]
+
+
+def outliers_detalhe(df: pd.DataFrame) -> pd.DataFrame:
+    """Uma linha por (execucao valida, metrica) fora das cercas do seu tratamento, com o valor
+    e os limites, para a discussao. Nada e removido."""
+    linhas = []
+    for chave, g in df[df["valido"]].groupby(TRATAMENTO):
+        for m in METRICAS:
+            lo, hi = cercas(g[m])
+            for i, v in g.loc[(g[m] < lo) | (g[m] > hi), m].items():
+                linhas.append(dict(indice=i, run_id=df.at[i, "run_id"], **dict(zip(TRATAMENTO, chave)),
+                                   metrica=m, valor=v, mediana=g[m].median(), lim_inf=lo, lim_sup=hi,
+                                   lado="acima" if v > hi else "abaixo"))
+    return pd.DataFrame(linhas, columns=COLUNAS_OUTLIER)
 
 
 def resumo(df: pd.DataFrame, meta: dict) -> dict:
@@ -128,6 +147,7 @@ def resumo(df: pd.DataFrame, meta: dict) -> dict:
         "tratamentos_incompletos": por_trat[por_trat["validas"] < (esperado or 0)].to_dict(orient="records"),
         "outliers_sinalizados": int((validas["outliers"] != "").sum()),
         "outliers_detalhe": validas.loc[validas["outliers"] != "", ["run_id", "outliers"]].to_dict(orient="records"),
+        "outliers_por_metrica": outliers_detalhe(df).drop(columns="indice").to_dict(orient="records"),
         "descartados_detalhe": df.loc[~df["valido"] & ~df["aquecimento"],
                                       ["run_id", "motivo_descarte"]].to_dict(orient="records"),
     }
@@ -161,6 +181,13 @@ def em_markdown(r: dict) -> str:
     if r["outliers_detalhe"]:
         linhas += ["", "## Outliers sinalizados", "", "| Execucao | Metricas |", "|---|---|"]
         linhas += [f"| `{o['run_id']}` | {o['outliers']} |" for o in r["outliers_detalhe"]]
+        linhas += ["", "### Valor de cada outlier e cercas do tratamento", "",
+                   "Cercas de Tukey [Q1 - 1,5 IQR; Q3 + 1,5 IQR] calculadas entre as execucoes validas do "
+                   "mesmo tratamento. As execucoes continuam na analise.", "",
+                   "| Execucao | Metrica | Valor | Mediana do tratamento | Cercas | Lado |", "|---|---|---|---|---|---|"]
+        linhas += [f"| `{o['run_id']}` | {o['metrica']} | {o['valor']:.3f} | {o['mediana']:.3f} | "
+                   f"[{o['lim_inf']:.3f}; {o['lim_sup']:.3f}] | {o['lado']} |"
+                   for o in r.get("outliers_por_metrica", [])]
     return "\n".join(linhas) + "\n"
 
 
@@ -174,7 +201,7 @@ def main() -> int:
         print(f"ERRO: {entrada} nao encontrado. Rode antes o coleta_experimento.py.", file=sys.stderr)
         return 1
     meta_path = RAIZ / "data" / "raw" / args.coleta / "metadados.json"
-    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {"coleta": args.coleta}
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {"coleta": args.coleta}
 
     df = validar(pd.read_csv(entrada), meta)
     saida = RAIZ / "data" / "processed" / f"{args.coleta}_validado.csv"
@@ -183,7 +210,8 @@ def main() -> int:
     r = resumo(df, meta)
     dir_res = RAIZ / "results" / args.coleta
     dir_res.mkdir(parents=True, exist_ok=True)
-    (dir_res / "validacao.json").write_text(json.dumps(r, indent=2, ensure_ascii=False))
+    (dir_res / "validacao.json").write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding="utf-8")
+    outliers_detalhe(df).drop(columns="indice").to_csv(dir_res / "outliers.csv", index=False)
     md = em_markdown(r)
     (dir_res / "validacao.md").write_text(md, encoding="utf-8")
     print(md)
