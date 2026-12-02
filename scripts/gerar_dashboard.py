@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -57,7 +58,8 @@ def construir(coleta: str) -> dict:
     imp = pd.read_csv(arq)
     pulls = {r["software"]: int(r["valor"]) for _, r in imp[imp["metrica"] == "pulls_total"].iterrows()}
     return {
-        "coleta": coleta, "execucoes_validas": int(len(runs)), "n_por_tratamento": int(runs.groupby(["software", "comando", "pipeline", "taxa"]).size().min()),
+        "coleta": coleta, "gerado_em": datetime.now().isoformat(timespec="minutes"), "coletado_em": str(runs["inicio"].min())[:10],
+        "execucoes_validas": int(len(runs)), "n_por_tratamento": int(runs.groupby(["software", "comando", "pipeline", "taxa"]).size().min()),
         "condicoes": condicoes, "testes": tabela, "interacao": interacao,
         "impacto": {"pulls": pulls, "data": arq.stem.replace("impacto_", "")},
     }

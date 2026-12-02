@@ -143,7 +143,7 @@ python3 scripts/coleta_experimento.py --coleta minipiloto --repeticoes 3   # ~26
 python3 scripts/coleta_experimento.py --coleta completa   --repeticoes 50  # ~5 h 35 min
 python3 scripts/interacao.py         --coleta completa                   # H-6 (interação com o pipeline)
 
-# Apresentação (requirements-dev.txt)
+# Apresentação (requirements-dev.txt). No dashboard: P = modo apresentação, R = roteiro, G = glossário, setas para navegar
 python3 scripts/gerar_slides.py                                      # docs/apresentacao/slides.pptx
 python3 scripts/gerar_dashboard.py                                   # dados do dashboard; abra docs/apresentacao/dashboard/index.html
 ```
