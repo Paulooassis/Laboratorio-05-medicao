@@ -2,6 +2,7 @@
   "use strict";
   var D = window.DADOS, NS = "http://www.w3.org/2000/svg";
   var $ = function (id) { return document.getElementById(id); };
+  if (!D) { document.querySelector("main").innerHTML = "<p class=\"erro\">Não foi possível carregar dados.js. Gere o arquivo com scripts/gerar_dashboard.py.</p>"; return; }
   var fmt = function (v, d) { return v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }); };
   var METS = {
     M1: { nome: "Vazão", un: "ops/s", d: 0, txt: "Quanto mais, melhor." },
@@ -35,7 +36,7 @@
   });
 
   function pontos(m, ts) {
-    var W = 560, linhaH = 74, H = 36 + ts.length * linhaH, ml = 150, mr = 24;
+    var W = 560, linhaH = 52, H = 34 + ts.length * linhaH, ml = 130, mr = 56;
     var vals = [];
     var dados = ts.map(function (t) {
       var c = D.condicoes.filter(function (c) { return c.comando === t.comando && c.pipeline === t.pipeline && c.taxa === t.taxa; })[0];
@@ -47,20 +48,21 @@
     var x = escala(a, b, ml, W - mr), s = svg(W, H);
     for (var i = 0; i <= 4; i++) {
       var v = a + (b - a) * i / 4;
-      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 14, y2: H - 22, class: "grade" }));
+      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 14, y2: H - 20, class: "grade" }));
       s.appendChild(el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, m === "M1" ? fmt(v / 1000, 0) + " mil" : fmt(v, METS[m].d)));
     }
     dados.forEach(function (d, k) {
-      var y0 = 22 + k * linhaH;
-      s.appendChild(el("text", { x: 0, y: y0 + 32, class: "forte" }, nomeCond(d.t)));
+      var y0 = 14 + k * linhaH;
+      s.appendChild(el("text", { x: 0, y: y0 + 26, class: "forte" }, nomeCond(d.t)));
       ["Redis", "Valkey"].forEach(function (sw, j) {
-        var y = y0 + 14 + j * 28, cor = sw === "Redis" ? "var(--redis)" : "var(--valkey)", med = mediana(d.p[sw]);
-        s.appendChild(el("line", { x1: x(med), x2: x(med), y1: y - 11, y2: y + 11, stroke: cor, "stroke-width": 3 }));
+        var y = y0 + 12 + j * 22, cor = sw === "Redis" ? "var(--redis)" : "var(--valkey)", med = mediana(d.p[sw]);
+        s.appendChild(el("line", { x1: x(med), x2: x(med), y1: y - 8, y2: y + 8, stroke: cor, "stroke-width": 2 }));
         d.p[sw].forEach(function (v) {
-          var c = el("circle", { cx: x(v), cy: y, r: 4.5, fill: cor, "fill-opacity": .55, stroke: cor });
+          var c = el("circle", { cx: x(v), cy: y, r: 3.5, fill: cor, "fill-opacity": .5, stroke: cor });
           c.appendChild(el("title", {}, sw + ": " + fmt(v, METS[m].d) + " " + METS[m].un));
           s.appendChild(c);
         });
+        if (k === 0) s.appendChild(el("text", { x: W - mr + 10, y: y + 4, style: "fill:" + cor, class: "forte" }, sw));
       });
     });
     s.setAttribute("aria-label", METS[m].nome + " por condição, uma execução por ponto");
@@ -68,7 +70,7 @@
   }
 
   function forest(ts) {
-    var W = 560, linhaH = 46, H = 40 + ts.length * linhaH, ml = 150, mr = 30;
+    var W = 400, linhaH = 40, H = 36 + ts.length * linhaH, ml = 120, mr = 20;
     var lo = Math.min(0, Math.min.apply(null, ts.map(function (t) { return t.ic_inf; }))), hi = Math.max(0, Math.max.apply(null, ts.map(function (t) { return t.ic_sup; })));
     var pad = (hi - lo) * 0.08, x = escala(lo - pad, hi + pad, ml, W - mr), s = svg(W, H);
     var passo = (hi - lo) > 60 ? 25 : (hi - lo) > 20 ? 10 : 5;
@@ -80,8 +82,8 @@
     ts.forEach(function (t, k) {
       var y = 26 + k * linhaH, cor = t.sig ? "var(--ok)" : "var(--mudo)";
       s.appendChild(el("text", { x: 0, y: y + 4, class: "forte" }, nomeCond(t)));
-      s.appendChild(el("line", { x1: x(t.ic_inf), x2: x(t.ic_sup), y1: y, y2: y, stroke: cor, "stroke-width": 3, "stroke-linecap": "round" }));
-      var c = el("circle", { cx: x(t.dif), cy: y, r: 6, fill: cor });
+      s.appendChild(el("line", { x1: x(t.ic_inf), x2: x(t.ic_sup), y1: y, y2: y, stroke: cor, "stroke-width": 2, "stroke-linecap": "round" }));
+      var c = el("circle", { cx: x(t.dif), cy: y, r: 4.5, fill: cor });
       c.appendChild(el("title", {}, "Diferença " + fmt(t.dif, 1) + "% [" + fmt(t.ic_inf, 1) + "; " + fmt(t.ic_sup, 1) + "]"));
       s.appendChild(c);
       s.appendChild(el("text", { x: x(t.dif), y: y - 11, "text-anchor": "middle" }, (t.dif > 0 ? "+" : "") + fmt(t.dif, 1) + "%"));
@@ -102,6 +104,7 @@
   function render() {
     Array.prototype.forEach.call(abas.children, function (b) { b.setAttribute("aria-selected", String(b.dataset.m === atual)); });
     var ts = D.testes.filter(function (t) { return t.metrica === atual; });
+    if (!ts.length) { $("graf-pontos").innerHTML = "<p class=\"vazio\">Sem testes para esta métrica.</p>"; return; }
     $("leg-met").textContent = METS[atual].nome + " (" + METS[atual].un + "). " + METS[atual].txt;
     ["graf-pontos", "graf-forest"].forEach(function (i) { limpa($(i)); });
     $("graf-pontos").appendChild(pontos(atual, ts));
@@ -110,7 +113,7 @@
   }
 
   function interacao() {
-    var W = 560, H = 300, ml = 60, mr = 90, mt = 20, mb = 40, s = svg(W, H);
+    var W = 480, H = 240, ml = 48, mr = 90, mt = 20, mb = 40, s = svg(W, H);
     var vs = []; D.interacao.forEach(function (i) { vs.push(i.dif1, i.dif16); });
     var lo = Math.min.apply(null, vs) - 4, hi = Math.max.apply(null, vs) + 4;
     var y = escala(lo, hi, H - mb, mt), x = escala(0, 1, ml, W - mr);
@@ -121,9 +124,9 @@
     s.appendChild(el("text", { x: x(0), y: H - 12, "text-anchor": "middle", class: "forte" }, "pipeline 1"));
     s.appendChild(el("text", { x: x(1), y: H - 12, "text-anchor": "middle", class: "forte" }, "pipeline 16"));
     D.interacao.forEach(function (i, k) {
-      var cor = k ? "var(--alerta)" : "var(--fg)";
-      s.appendChild(el("line", { x1: x(0), x2: x(1), y1: y(i.dif1), y2: y(i.dif16), stroke: cor, "stroke-width": 3 }));
-      [[0, i.dif1], [1, i.dif16]].forEach(function (p) { s.appendChild(el("circle", { cx: x(p[0]), cy: y(p[1]), r: 6, fill: cor })); });
+      var cor = k ? "var(--fg)" : "var(--mudo)";
+      s.appendChild(el("line", { x1: x(0), x2: x(1), y1: y(i.dif1), y2: y(i.dif16), stroke: cor, "stroke-width": 2 }));
+      [[0, i.dif1], [1, i.dif16]].forEach(function (p) { s.appendChild(el("circle", { cx: x(p[0]), cy: y(p[1]), r: 4.5, fill: cor })); });
       s.appendChild(el("text", { x: x(1) + 12, y: y(i.dif16) + 4, fill: cor, style: "fill:" + cor, class: "forte" }, i.comando));
     });
     s.setAttribute("aria-label", "Diferença na vazão por pipeline, GET e SET");
@@ -142,7 +145,7 @@
     ["Validade externa", "alto", "Uma máquina, instância única e versões já superadas (Redis 8.12, Valkey 9.2)."]
   ];
   $("lim").innerHTML = LIM.map(function (l) {
-    return "<article class='lim'><h3>" + l[0] + "<span class='risco " + (l[1] === "alto" ? "alto" : "medio") + "'>risco " + l[1] + "</span></h3><p>" + l[2] + "</p></article>";
+    return "<article class='lim'><h3><span>" + l[0] + "</span><span class='risco " + (l[1] === "alto" ? "alto" : "medio") + "'>risco " + l[1] + "</span></h3><p>" + l[2] + "</p></article>";
   }).join("");
 
   function impacto() {

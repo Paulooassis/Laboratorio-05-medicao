@@ -9,7 +9,7 @@
 <body>
 <header class="topo">
   <div class="wrap">
-    <p class="eyebrow">Lab05 · Laboratório de Experimentação de Software · PUC Minas</p>
+    <p class="eyebrow">Lab05 · Experimentação de Software · PUC Minas</p>
     <h1>Trocar o Redis pelo Valkey muda o desempenho de um cache?</h1>
     <p class="sub">Redis 8.10.3 × Valkey 9.1.3, imagens oficiais, configuração padrão, mesma máquina e mesma carga. <span id="resumo-n"></span></p>
   </div>
@@ -24,21 +24,21 @@
   </section>
 
   <section aria-labelledby="t-comp">
-    <h2 id="t-comp">Comparação por métrica</h2>
+    <h2 id="t-comp">Redis × Valkey por métrica</h2>
     <div class="abas" role="tablist" id="abas"></div>
     <p class="leg-met" id="leg-met"></p>
     <div class="dois">
-      <figure class="painel"><figcaption>Cada ponto é uma execução; a barra é a mediana</figcaption><div id="graf-pontos"></div>
-        <div class="legenda"><span><i class="sw redis"></i>Redis</span><span><i class="sw valkey"></i>Valkey</span></div></figure>
-      <figure class="painel"><figcaption>Diferença do Valkey em relação ao Redis, com IC 95%</figcaption><div id="graf-forest"></div></figure>
+      <figure><figcaption>Cada ponto é uma execução; a barra é a mediana</figcaption><div id="graf-pontos"></div>
+        </figure>
+      <figure><figcaption>Diferença do Valkey em relação ao Redis, com IC 95%</figcaption><div id="graf-forest"></div></figure>
     </div>
     <div class="tabela-wrap"><table id="tab"></table></div>
   </section>
 
   <section aria-labelledby="t-int">
     <h2 id="t-int">O efeito depende do pipeline? (H-6)</h2>
-    <div class="dois">
-      <figure class="painel"><figcaption>Diferença na vazão (%) por pipeline</figcaption><div id="graf-int"></div></figure>
+    <div class="dois igual">
+      <figure><figcaption>Diferença na vazão (%) por pipeline</figcaption><div id="graf-int"></div></figure>
       <div class="texto" id="txt-int"></div>
     </div>
   </section>
@@ -50,8 +50,8 @@
 
   <section aria-labelledby="t-imp">
     <h2 id="t-imp">Por que a decisão importa</h2>
-    <div class="dois">
-      <figure class="painel"><figcaption>Pulls acumulados da imagem oficial no Docker Hub (<span id="imp-data"></span>)</figcaption><div id="graf-imp"></div></figure>
+    <div class="dois igual">
+      <figure><figcaption>Pulls da imagem oficial, Docker Hub (<span id="imp-data"></span>)</figcaption><div id="graf-imp"></div></figure>
       <div class="texto" id="txt-imp"></div>
     </div>
   </section>
