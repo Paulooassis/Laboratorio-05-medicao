@@ -1,10 +1,10 @@
 # Redis × Valkey em operação: trocar o servidor de cache muda o desempenho?
 
-**Rascunho do documento final (tarefa 18), versão de 29/11/2026**
+**Documento final (tarefas 18, 20b e 21), versão de 02/12/2026**
 
 Laboratório de Experimentação de Software · Engenharia de Software · PUC Minas · Prof. Danilo Maia
 
-> Rascunho: consolida os resultados ([docs/06](06-coleta-completa-analise.md)), as ameaças à validade ([docs/07](07-ameacas-validade.md)), o impacto ([docs/08](08-impacto.md)) e as categorias de pesquisa ([docs/02, 2.4.1](02-pergunta-gqm-caminho-categorias.md#241-revisão-das-7-categorias-conforme-o-estudo-executado-v2-29112026)). Os números vêm dos arquivos de `results/completa/` e `data/`. Os pontos marcados com **[A revisar]** dependem de decisão do grupo antes da versão final.
+> Consolida os resultados ([docs/06](06-coleta-completa-analise.md)), as ameaças à validade ([docs/07](07-ameacas-validade.md)), o impacto ([docs/08](08-impacto.md)) e as categorias de pesquisa ([docs/02, 2.4.1](02-pergunta-gqm-caminho-categorias.md#241-revisão-das-7-categorias-conforme-o-estudo-executado-v2-29112026)). Os números vêm dos arquivos de `results/completa/` e `data/`.
 
 ## Resumo
 
@@ -180,7 +180,7 @@ Resumo das ameaças do docs/07 (Wohlin et al., 2012), com as principais mitigaç
 - incluir cargas mistas (por exemplo, 80% `GET` / 20% `SET`), bases maiores e as *I/O threads* do Valkey;
 - repetir com as versões novas (Redis 8.12, Valkey 9.2).
 
-**[A revisar]** Decidir se a versão final apresenta esta coleta como o resultado do estudo, com as ressalvas acima, ou como uma coleta preliminar, substituída por uma coleta com n = 50 antes da entrega.
+**Status da coleta.** Esta é a coleta completa executada (n = 5, 29/11/2026), apresentada como o resultado do estudo, com as ressalvas das seções 4 e 6: só a memória é afirmada, e a escrita é um sinal a confirmar. A coleta com n = 50 em Linux nativo (portão do mini-piloto incluído) fica como trabalho futuro, com os scripts prontos.
 
 ## Referências
 

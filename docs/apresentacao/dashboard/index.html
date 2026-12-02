@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis × Valkey · Dashboard do experimento</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <p class="eyebrow">Lab05 · Laboratório de Experimentação de Software · PUC Minas</p>
+    <h1>Trocar o Redis pelo Valkey muda o desempenho de um cache?</h1>
+    <p class="sub">Redis 8.10.3 × Valkey 9.1.3, imagens oficiais, configuração padrão, mesma máquina e mesma carga. <span id="resumo-n"></span></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="veredito" aria-label="Resultado em uma linha">
+    <article class="kpi ok"><span class="rot">Memória residente</span><strong id="k-mem">−20%</strong><span class="det">Confirmado nas 4 condições (p Holm &lt; 0,0001)</span></article>
+    <article class="kpi neutro"><span class="rot">Leitura (GET)</span><strong id="k-get">sem diferença</strong><span class="det">Vazão e latência: ICs incluem o zero</span></article>
+    <article class="kpi alerta"><span class="rot">Escrita (SET)</span><strong id="k-set">−14% vazão</strong><span class="det">Sinal a confirmar: não passa no Holm com n = 5</span></article>
+    <article class="kpi neutro"><span class="rot">Pipeline</span><strong>sem evidência de interação</strong><span class="det">−14,3% sem pipeline e −14,4% com pipeline 16 no SET</span></article>
+  </section>
+
+  <section aria-labelledby="t-comp">
+    <h2 id="t-comp">Comparação por métrica</h2>
+    <div class="abas" role="tablist" id="abas"></div>
+    <p class="leg-met" id="leg-met"></p>
+    <div class="dois">
+      <figure class="painel"><figcaption>Cada ponto é uma execução; a barra é a mediana</figcaption><div id="graf-pontos"></div>
+        <div class="legenda"><span><i class="sw redis"></i>Redis</span><span><i class="sw valkey"></i>Valkey</span></div></figure>
+      <figure class="painel"><figcaption>Diferença do Valkey em relação ao Redis, com IC 95%</figcaption><div id="graf-forest"></div></figure>
+    </div>
+    <div class="tabela-wrap"><table id="tab"></table></div>
+  </section>
+
+  <section aria-labelledby="t-int">
+    <h2 id="t-int">O efeito depende do pipeline? (H-6)</h2>
+    <div class="dois">
+      <figure class="painel"><figcaption>Diferença na vazão (%) por pipeline</figcaption><div id="graf-int"></div></figure>
+      <div class="texto" id="txt-int"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-lim">
+    <h2 id="t-lim">O que limita a conclusão</h2>
+    <div class="grade4" id="lim"></div>
+  </section>
+
+  <section aria-labelledby="t-imp">
+    <h2 id="t-imp">Por que a decisão importa</h2>
+    <div class="dois">
+      <figure class="painel"><figcaption>Pulls acumulados da imagem oficial no Docker Hub (<span id="imp-data"></span>)</figcaption><div id="graf-imp"></div></figure>
+      <div class="texto" id="txt-imp"></div>
+    </div>
+  </section>
+
+  <section class="conclusao" aria-labelledby="t-con">
+    <h2 id="t-con">Na prática</h2>
+    <ul>
+      <li><b>Cache de leitura:</b> a migração não mostrou custo de desempenho e economiza memória.</li>
+      <li><b>Carga de escrita:</b> meça a sua própria carga antes de migrar. Se a perda de ~14% for real, seriam ~17% a mais de capacidade para o mesmo pico.</li>
+      <li><b>Próximo passo:</b> repetir em Linux nativo, com n = 50 e as versões novas (Redis 8.12, Valkey 9.2). Os scripts já fazem isso.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap rodape">
+  Dados: <code>results/completa/</code> e <code>data/</code>, gerados por <code>scripts/gerar_dashboard.py</code>. Documento: <code>docs/09-rascunho-documento.md</code>.
+</footer>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

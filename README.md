@@ -8,7 +8,8 @@ Laboratório de Experimentação de Software · Engenharia de Software · PUC Mi
 |---|---|
 | Repositório | https://github.com/Paulooassis/Laboratorio-05-medicao |
 | GitHub Projects (Kanban) | https://github.com/users/Paulooassis/projects/6 |
-| Sprint atual | **Lab05S02: coleta completa e análise** |
+| Sprint atual | **Lab05S03: impacto, conclusões e apresentação** |
+| Entregas finais | [Documento](docs/09-rascunho-documento.md) · [Roteiro](docs/10-roteiro-apresentacao.md) · [Slides](docs/apresentacao/slides.pptx) · [Dashboard](docs/apresentacao/dashboard/index.html) |
 
 ---
 
@@ -141,6 +142,10 @@ python3 scripts/diagnostico_ordem.py --coleta piloto                 # deriva ao
 python3 scripts/coleta_experimento.py --coleta minipiloto --repeticoes 3   # ~26 min
 python3 scripts/coleta_experimento.py --coleta completa   --repeticoes 50  # ~5 h 35 min
 python3 scripts/interacao.py         --coleta completa                   # H-6 (interação com o pipeline)
+
+# Apresentação (requirements-dev.txt)
+python3 scripts/gerar_slides.py                                      # docs/apresentacao/slides.pptx
+python3 scripts/gerar_dashboard.py                                   # dados do dashboard; abra docs/apresentacao/dashboard/index.html
 ```
 
 Procedimento completo da S02 (portões, validação e análise): [docs/06](docs/06-coleta-completa-analise.md). Ameaças à validade e limitações: [docs/07](docs/07-ameacas-validade.md). Rascunho do documento final, com resultados, ameaças, conclusões e limitações: [docs/09](docs/09-rascunho-documento.md).
@@ -157,7 +162,8 @@ No Windows, troque `python3` por `py`. A coleta (`coleta_experimento.py`) confer
 ## Estrutura do repositório
 
 ```
-docs/                     proposta, piloto, revisão do piloto, coleta completa e análise
+docs/                     proposta, piloto, revisão do piloto, coleta completa, análise e documento final
+docs/apresentacao/        slides (.pptx) e dashboard web (HTML, CSS e JS, sem dependências)
 scripts/                  coleta, validação, análise e simulação (ver scripts/README.md)
 tests/                    testes automatizados da validação e da análise (pytest)
 data/impacto/             evidências públicas de impacto (CSV/JSON com fonte e data)

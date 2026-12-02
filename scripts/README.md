@@ -10,6 +10,7 @@
 | [`simulacao_poder.py`](#simulacao_poderpy-poder-e-erro-tipo-i) | Simula erro tipo I e poder com a variância do piloto | `requirements.txt` |
 | [`diagnostico_ordem.py`](#diagnostico_ordempy-deriva-temporal) | Verifica se o desempenho mudou ao longo da coleta (deriva, episódios de interferência) e aplica o critério de aceite | `requirements.txt` |
 | `gerar_slides.py` | Gera `docs/apresentacao/slides.pptx` (roteiro em [docs/10](../docs/10-roteiro-apresentacao.md)) com gráficos nativos lidos de `results/completa/testes.csv` | `requirements-dev.txt` (python-pptx) |
+| `gerar_dashboard.py` | Gera `docs/apresentacao/dashboard/dados.js` a partir de `results/completa/` e `data/`; o dashboard (`index.html`, `style.css`, `app.js`) abre direto no navegador | `requirements.txt` |
 
 Fluxo completo (Linux/macOS; no Windows troque `python3` por `py`):
 
