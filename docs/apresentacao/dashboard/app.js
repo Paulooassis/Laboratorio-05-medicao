@@ -188,18 +188,22 @@
   }
   mapa();
 
-  /* Situação: faixa cinza = Redis inteiro; parte azul = Valkey */
+  /* Situação: barras do Valkey como % do Redis em cada indicador de uso */
   (function () {
-    var W = 760, lh = 62, H = 10 + D.adocao.length * lh, tx = 330, tw = 270, s = svg(W, H);
-    D.adocao.forEach(function (r, k) {
-      var y = 10 + k * lh, p = 100 * r.Valkey / r.Redis;
-      s.appendChild(el("text", { x: 0, y: y + 18, class: "forte" }, r.nome));
-      s.appendChild(el("text", { x: 0, y: y + 38 }, "Valkey " + curto(r.Valkey) + " · Redis " + curto(r.Redis)));
-      s.appendChild(el("rect", { x: tx, y: y + 6, width: tw, height: 28, rx: 3, fill: "var(--redis)", "fill-opacity": .3 }));
-      s.appendChild(el("rect", { x: tx, y: y + 6, width: Math.max(4, tw * p / 100), height: 28, rx: 3, fill: "var(--valkey)" }));
-      s.appendChild(el("text", { x: tx + tw + 14, y: y + 26, class: "forte" }, fmt(p, p < 10 ? 1 : 0) + " a cada 100"));
+    var W = 760, lh = 58, H = 40 + D.adocao.length * lh, ml = 310, mr = 130, s = svg(W, H), x = escala(0, 100, ml, W - mr);
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 8, y2: H - 26, class: v === 100 ? "zero" : "grade" }));
+      s.appendChild(el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, v === 100 ? "100" : String(v)));
     });
-    s.setAttribute("aria-label", "Uso do Valkey comparado ao Redis em cinco indicadores: faixa cinza é o Redis, azul é o Valkey");
+    s.appendChild(el("text", { x: x(100) + 8, y: 20, style: "fill:var(--redis)", class: "forte" }, "= o Redis"));
+    D.adocao.forEach(function (r, k) {
+      var y = 38 + k * lh, p = 100 * r.Valkey / r.Redis;
+      s.appendChild(el("text", { x: 0, y: y + 5, class: "forte" }, r.nome));
+      s.appendChild(el("rect", { x: ml, y: y - 13, width: Math.max(3, x(p) - ml), height: 26, rx: 2, fill: "var(--valkey)" }));
+      s.appendChild(el("text", { x: x(p) + 8, y: y + 5, class: "forte" }, fmt(p, p < 10 ? 1 : 0) + " a cada 100"));
+      s.appendChild(el("text", { x: x(p) + 8, y: y + 21 }, "Valkey " + curto(r.Valkey) + " · Redis " + curto(r.Redis)));
+    });
+    s.setAttribute("aria-label", "O Valkey como porcentagem do Redis em cinco indicadores de uso");
     $("g-adocao").appendChild(s);
   })();
   /* Memória: barras da mediana em MiB nos quatro cenários */
