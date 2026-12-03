@@ -37,14 +37,14 @@
   $("atualizado").textContent = "Dados coletados em " + dataBr(D.coletado_em) + " · atualizado em " + dataBr(D.gerado_em) + " às " + D.gerado_em.slice(11, 16) + ".";
 
   /* Indicadores */
-  function kpi(cls, rot, val, chip, exp) {
-    return "<article class=\"kpi " + cls + "\"><span class=\"rot\">" + rot + "</span><span class=\"val\">" + val + "</span><span class=\"chip " + cls + "\">" + chip + "</span><span class=\"exp\">" + exp + "</span></article>";
+  function kpi(cls, rot, val, chip, exp, ref) {
+    return "<article class=\"kpi " + cls + "\"><span class=\"rot\">" + rot + "</span><span class=\"val\">" + val + "</span><span class=\"chip " + cls + "\">" + chip + "</span><span class=\"exp\">" + exp + "</span><span class=\"ref-kpi\">" + ref + "</span></article>";
   }
   $("kpis").innerHTML =
-    kpi("bom", "Memória usada", "▼ " + r0(memDif) + "% menos", "✓ Bom", "Menos memória permite servidores menores e mais baratos.") +
-    kpi("neutro", "Velocidade de leitura", "= igual", "– Neutro", "A diferença (até " + r0(getMax) + "%) cabe na margem de erro: na prática, empate.") +
-    kpi("ruim", "Velocidade de escrita", "▼ " + r0(setDif) + "% menos", "! Atenção", "Pode ser mais lento ao gravar, mas ainda não dá para afirmar.") +
-    kpi("neutro", "Base do estudo", D.execucoes_validas + " testes", "– Limite", D.n_por_tratamento + " por cenário (o plano era 50): poucas repetições para cravar diferenças pequenas.");
+    kpi("bom", "Memória usada", "▼ " + r0(memDif) + "% menos", "✓ Bom", "Menos memória permite servidores menores e mais baratos.", "Dado: Redis " + fmt(memRedis, 1) + " MiB × Valkey " + fmt(memValkey, 1) + " MiB (média dos 4 cenários) · p corrigido &lt; 0,0001") +
+    kpi("neutro", "Velocidade de leitura", "= igual", "– Neutro", "A diferença (até " + r0(getMax) + "%) cabe na margem de erro: na prática, empate.", "Dado: diferenças de " + getTs.map(function (t) { return sinal(t.dif, 1) + "%"; }).join(" e ") + " (leitura um por vez e em lote)") +
+    kpi("ruim", "Velocidade de escrita", "▼ " + r0(setDif) + "% menos", "! Atenção", "Pode ser mais lento ao gravar, mas ainda não dá para afirmar.", "Dado: " + setTs.map(function (t) { return sinal(t.dif, 1) + "%"; }).join(" e ") + " (escrita um por vez e em lote) · p corrigido " + setTs.map(function (t) { return fmt(t.p_holm, 2); }).join(" e ")) +
+    kpi("neutro", "Base do estudo", D.execucoes_validas + " testes", "– Limite", D.n_por_tratamento + " por cenário (o plano era 50): poucas repetições para cravar diferenças pequenas.", "Dado: " + D.execucoes_validas + " execuções válidas · " + Math.round(D.execucoes_validas / D.n_por_tratamento) + " cenários × " + D.n_por_tratamento + " repetições · coleta de " + dataBr(D.coletado_em));
 
   /* Gráfico 1: adoção */
   $("p1").innerHTML = "O Redis é o servidor de cache mais usado do mundo e continua muito maior. O Valkey nasceu dele em 2024, fala o mesmo protocolo e pode ser instalado no lugar do Redis trocando a imagem do contêiner. Por isso, muitas equipes têm essa decisão pela frente.";
@@ -206,6 +206,29 @@
   })();
   /* Escrita: violino da velocidade (100% = mediana do Redis), com o selo do teste sob cada cenário */
   $("g-vel").appendChild(distrib("M1", todos, "violino", true, todos.map(function (t) { return t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; })));
+  /* Tabelas de dados de referência, uma por seção */
+  function refMetrica(id, m, ts) {
+    var d = METS[m].d, h = "<table><caption>Dados de referência · " + METS[m].nome + " (" + METS[m].un + ") · mediana de " + D.n_por_tratamento + " medições por cenário · Fonte: results/completa/testes.csv</caption><thead><tr><th>Cenário</th><th>Redis</th><th>Valkey</th><th>Diferença [margem 95%]</th><th>p corrigido</th><th>Confirmado?</th></tr></thead><tbody>";
+    ts.forEach(function (t) {
+      var p = t.p_holm < 0.0001 ? "< 0,0001" : fmt(t.p_holm, 2);
+      h += "<tr><td>" + cond(t) + "</td><td>" + fmt(t.redis, d) + "</td><td>" + fmt(t.valkey, d) + "</td><td>" + sinal(t.dif, 1) + "% [" + sinal(t.ic_inf, 1) + "; " + sinal(t.ic_sup, 1) + "]</td><td>" + p + "</td><td><span class='pill " + (t.sig ? "sim'>✓ sim" : "nao'>não") + "</span></td></tr>";
+    });
+    $(id).innerHTML = h + "</tbody></table>";
+  }
+  function porMetrica(m) { return todos.map(function (c) { return D.testes.filter(function (u) { return u.metrica === m && u.comando === c.comando && u.pipeline === c.pipeline && u.taxa === c.taxa; })[0]; }).filter(Boolean); }
+  (function () {
+    var h = "<table><caption>Dados de referência · valores em " + dataBr(D.impacto.data) + " · coletados por script, com fonte e URL em data/impacto/</caption><thead><tr><th>Indicador</th><th>Redis</th><th>Valkey</th><th>Valkey a cada 100</th><th>Fonte</th></tr></thead><tbody>";
+    D.adocao.forEach(function (r) { h += "<tr><td>" + r.nome + "</td><td>" + fmt(r.Redis, 0) + "</td><td>" + fmt(r.Valkey, 0) + "</td><td>" + fmt(100 * r.Valkey / r.Redis, 1) + "</td><td>" + r.fonte + "</td></tr>"; });
+    $("r-adocao").innerHTML = h + "</tbody></table>";
+  })();
+  refMetrica("r-mem", "M4", memTs);
+  refMetrica("r-vel", "M1", todos.map(function (c) { return c; }));
+  refMetrica("r-p50", "M2", porMetrica("M2"));
+  refMetrica("r-p99", "M3", porMetrica("M3"));
+  (function () {
+    var n = D.testes.length, sig = D.testes.filter(function (t) { return t.sig; }).length;
+    $("r-mapa").innerHTML = "<p class=\"ficha\"><b>Dados de referência:</b> " + n + " comparações (" + D.execucoes_validas + " execuções, " + D.n_por_tratamento + " por cenário). Teste: " + D.testes[0].teste + ", com correção de Holm para " + n + " testes. Confirmadas (✓): " + sig + " de " + n + (sig ? " (" + D.testes.filter(function (t) { return t.sig; }).map(function (t) { return METS[t.metrica].nome.toLowerCase(); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") + ")" : "") + ". Diferença menor que 5% é tratada como irrelevante. Fonte: results/completa/testes.csv.</p>";
+  })();
   /* Resposta típica (p50): boxplot, e pior caso (p99): pontos; o selo do teste vem de cada métrica */
   function selo(m) { return todos.map(function (c) { var t = D.testes.filter(function (u) { return u.metrica === m && u.comando === c.comando && u.pipeline === c.pipeline && u.taxa === c.taxa; })[0]; return t && t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; }); }
   $("g-p50").appendChild(distrib("M2", todos, "box", true, selo("M2")));

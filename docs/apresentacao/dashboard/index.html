@@ -27,6 +27,7 @@
     <p class="lead" id="p1"></p>
     <p class="metodo"><b>Como medimos:</b> Redis 8.10.3 e Valkey 9.1.3, na mesma máquina e com a mesma carga, em 4 cenários (leitura e escrita, um comando por vez e em lote), com 5 repetições cada.</p>
     <figure><figcaption>Para cada 100 usos do Redis, quantos o Valkey tem (a linha à direita representa o Redis)</figcaption><div id="g-adocao"></div></figure>
+    <div class="ref" id="r-adocao"></div>
     <p class="extra" id="x1"></p>
   </section>
 
@@ -39,12 +40,14 @@
     <h2 id="t2">O Valkey usa cerca de 20% menos memória, em todos os cenários</h2>
     <p class="lead" id="p2"></p>
     <figure><figcaption>Memória usada pelo servidor, mediana das 5 medições (MiB, menos é melhor)</figcaption><div id="g-mem"></div></figure>
+    <div class="ref" id="r-mem"></div>
     <p class="extra" id="x2"></p>
   </section>
 
   <section class="passo" data-titulo="Panorama" aria-labelledby="t25">
     <h2 id="t25">No panorama geral, só a memória se confirma; o resto é empate ou incerto</h2>
     <figure class="mapa"><figcaption>Mapa geral: diferença do Valkey em relação ao Redis em cada medição. Verde = Valkey melhor · vermelho = pior · cinza = diferença menor que 5% · ✓ = confirmado pelo teste</figcaption><div id="g-mapa"></div></figure>
+    <div class="ref" id="r-mapa"></div>
     <p class="extra">Como ler: cada quadrado compara o Valkey com o Redis em uma métrica e um cenário. O ✓ marca o que o teste estatístico confirma. Leitura empata; a escrita aparece como "pior", mas sem confirmação.</p>
   </section>
 
@@ -52,6 +55,7 @@
     <h2 id="t3">Na escrita, o Valkey pareceu cerca de 14% mais lento, mas ainda não dá para afirmar</h2>
     <p class="lead" id="p3"></p>
     <figure><figcaption>Violino da velocidade em cada cenário, em % da mediana do Redis (linha vertical = 100%)</figcaption><div id="g-vel"></div></figure>
+    <div class="ref" id="r-vel"></div>
     <p class="extra" id="x3"></p>
   </section>
 
@@ -60,12 +64,14 @@
     <h2 id="t37">A escrita também respondeu mais devagar no caso típico, mas o teste não confirma</h2>
     <p class="lead" id="p35"></p>
     <figure><figcaption>Boxplot da resposta típica (p50) em cada cenário, em % da mediana do Redis (linha vertical = 100%; menos é melhor)</figcaption><div id="g-p50"></div></figure>
+    <div class="ref" id="r-p50"></div>
   </section>
 
   <section class="passo" data-titulo="Pior caso" aria-labelledby="t38">
     <h2 id="t38">No pior caso, as medições são tão dispersas que não dá para concluir nada</h2>
     <p class="lead" id="p36"></p>
     <figure><figcaption>Resposta no pior caso (p99) em cada cenário, uma medição por ponto, em % da mediana do Redis (menos é melhor)</figcaption><div id="g-p99"></div></figure>
+    <div class="ref" id="r-p99"></div>
   </section>
 
   <section class="passo" data-titulo="O que fazer" aria-labelledby="t4">
@@ -73,6 +79,7 @@
     <ul class="acoes-lista" id="fazer"></ul>
     <h3 class="sub-h">O que limita estas conclusões</h3>
     <ul class="limites" id="limites"></ul>
+    <p class="ficha"><b>Fontes:</b> documento final (docs/09), análise e testes (docs/06), ameaças à validade (docs/07), adoção e impacto (docs/08). Dados brutos em data/raw/completa e tabelas em results/completa.</p>
   </section>
 
   <details id="detalhes" class="detalhes">

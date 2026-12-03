@@ -44,7 +44,7 @@ def construir(coleta: str) -> dict:
             "metrica": r["metrica"], "nome": r["nome"], "comando": r["comando"], "pipeline": int(r["pipeline"]),
             "taxa": int(r["taxa"]), "redis": r["mediana_redis"], "valkey": r["mediana_valkey"],
             "dif": r["dif_mediana_pct"], "ic_inf": r["ic95_dif_inf"], "ic_sup": r["ic95_dif_sup"],
-            "p_holm": r["p_holm"], "sig": bool(r["significativo_holm"]), "efeito": r["efeito"], "magnitude": r["magnitude"],
+            "p_holm": r["p_holm"], "sig": bool(r["significativo_holm"]), "efeito": r["efeito"], "magnitude": r["magnitude"], "teste": r["teste"],
         })
 
     inter = inter[inter["metrica"] == "M1"]
@@ -62,11 +62,11 @@ def construir(coleta: str) -> dict:
         return int(r["valor"].astype(float).sum())
 
     adocao = [
-        {"nome": "Downloads da imagem (Docker Hub)", **{sw: valor(sw, "pulls_total") for sw in ("Redis", "Valkey")}},
-        {"nome": "Downloads do cliente Python por mês", **{sw: valor(sw, "downloads_cliente_python") for sw in ("Redis", "Valkey")}},
-        {"nome": "Downloads de clientes Node.js por mês", **{sw: valor(sw, "downloads_npm") for sw in ("Redis", "Valkey")}},
-        {"nome": "Instalações Homebrew em 30 dias", **{sw: valor(sw, "instalacoes_homebrew_30d") for sw in ("Redis", "Valkey")}},
-        {"nome": "Estrelas no GitHub", **{sw: valor(sw, "estrelas_github") for sw in ("Redis", "Valkey")}},
+        {"nome": "Downloads da imagem (Docker Hub)", "fonte": "Docker Hub", **{sw: valor(sw, "pulls_total") for sw in ("Redis", "Valkey")}},
+        {"nome": "Downloads do cliente Python por mês", "fonte": "PyPI Stats", **{sw: valor(sw, "downloads_cliente_python") for sw in ("Redis", "Valkey")}},
+        {"nome": "Downloads de clientes Node.js por mês", "fonte": "npm (redis + ioredis × iovalkey + valkey-glide)", **{sw: valor(sw, "downloads_npm") for sw in ("Redis", "Valkey")}},
+        {"nome": "Instalações Homebrew em 30 dias", "fonte": "Homebrew", **{sw: valor(sw, "instalacoes_homebrew_30d") for sw in ("Redis", "Valkey")}},
+        {"nome": "Estrelas no GitHub", "fonte": "GitHub API", **{sw: valor(sw, "estrelas_github") for sw in ("Redis", "Valkey")}},
     ]
     return {
         "adocao": adocao,

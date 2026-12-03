@@ -135,3 +135,18 @@ html.apresentacao .abas button, html.apresentacao .seg button { padding-block: v
 
 .metodo { margin: 0 0 var(--s4); padding: var(--s2) var(--s3); border-left: 3px solid var(--linha-forte); max-width: 52em; }
 .metodo b { font-weight: 600; }
+
+/* Dados de referência junto de cada gráfico */
+.ref { margin-top: var(--s4); overflow-x: auto; }
+.ref table { font-size: .9375rem; }
+.ref caption { text-align: left; color: var(--mudo); padding-bottom: var(--s2); font-size: .875rem; }
+.ref td:first-child, .ref th:first-child { padding-left: 0; }
+.ficha { margin: var(--s3) 0 0; color: var(--mudo); max-width: 60em; font-size: .9375rem; }
+.ficha b { color: var(--fg); font-weight: 600; }
+.kpi .ref-kpi { color: var(--mudo); font-size: .875rem; border-top: 1px solid var(--linha); margin-top: var(--s2); padding-top: var(--s2); }
+html.apresentacao { font-size: clamp(18px, 1.5vw, 26px); }
+html.apresentacao .ref table { font-size: .8rem; }
+html.apresentacao .ref caption { font-size: .7rem; }
+html.apresentacao .ref th, html.apresentacao .ref td { padding-block: 2px; }
+html.apresentacao .ficha { font-size: .8rem; }
+html.apresentacao figure svg { max-height: calc(100vh - 28rem); }
