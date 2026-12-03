@@ -49,6 +49,21 @@
     <p class="extra" id="x3"></p>
   </section>
 
+  <section class="passo" data-titulo="Por trás dos números" aria-labelledby="t35">
+    <h2 id="t35">As medições da escrita variam muito, e é por isso que a diferença não se confirma</h2>
+    <p class="lead">Cada ponto é uma medição real. Quando as caixas ou os violinos do Redis e do Valkey se sobrepõem, os dois podem ser iguais. Use as abas para trocar a métrica e os botões para trocar o tipo de gráfico.</p>
+    <div class="abas" role="tablist" id="abas" aria-label="Métrica"></div>
+    <p class="leg-met" id="leg-met"></p>
+    <div class="seg" id="tipos" role="group" aria-label="Tipo de gráfico">
+      <button type="button" data-t="pontos">Pontos</button><button type="button" data-t="box">Boxplot</button><button type="button" data-t="violino">Violino</button>
+    </div>
+    <p class="leg-met" id="leg-tipo"></p>
+    <div class="dois">
+      <figure><figcaption>Medições por cenário, em % da mediana do Redis (100% = igual ao Redis; passe o mouse num ponto para ver o valor real)</figcaption><div id="graf-pontos"></div></figure>
+      <figure class="lateral"><figcaption>Diferença do Valkey em relação ao Redis, com margem de erro de 95%</figcaption><div id="graf-forest"></div></figure>
+    </div>
+  </section>
+
   <section class="passo" data-titulo="O que fazer" aria-labelledby="t4">
     <h2 id="t4">Para leitura, migrar compensa; para escrita, meça a sua própria carga antes</h2>
     <ul class="acoes-lista" id="fazer"></ul>
@@ -57,18 +72,8 @@
   </section>
 
   <details id="detalhes" class="detalhes">
-    <summary>Detalhes técnicos (para quem quiser conferir os números)</summary>
+    <summary>Detalhes técnicos: tabela com os testes estatísticos e efeito do envio em lote</summary>
     <div class="det-corpo">
-      <div class="abas" role="tablist" id="abas" aria-label="Métrica"></div>
-      <p class="leg-met" id="leg-met"></p>
-      <div class="seg" id="tipos" role="group" aria-label="Tipo de gráfico">
-        <button type="button" data-t="pontos">Pontos</button><button type="button" data-t="box">Boxplot</button><button type="button" data-t="violino">Violino</button>
-      </div>
-      <p class="leg-met" id="leg-tipo"></p>
-      <div class="dois">
-        <figure><figcaption>Medições por cenário, em % da mediana do Redis (100% = igual ao Redis; passe o mouse num ponto para ver o valor real)</figcaption><div id="graf-pontos"></div></figure>
-        <figure><figcaption>Diferença do Valkey em relação ao Redis, com margem de erro de 95%</figcaption><div id="graf-forest"></div></figure>
-      </div>
       <div class="tabela-wrap"><table id="tab"></table></div>
       <h3 class="sub-h">O efeito muda quando os comandos são enviados em lote?</h3>
       <div class="dois igual">

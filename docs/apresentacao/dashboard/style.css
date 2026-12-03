@@ -129,3 +129,6 @@ html.apresentacao main { padding-bottom: 5rem; }
 .seg button:first-child { border-left: 0; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
 .mapa svg text { stroke: none; }
+html.apresentacao .leg-met, html.apresentacao .lateral { display: none; }
+html.apresentacao .dois { grid-template-columns: minmax(0, 1fr); }
+html.apresentacao .abas button, html.apresentacao .seg button { padding-block: var(--s1); }

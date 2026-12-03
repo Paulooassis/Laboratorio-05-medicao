@@ -122,7 +122,7 @@
     M4: { nome: "Memória", un: "MiB", d: 1, txt: "Quanto menos, melhor." },
     M5: { nome: "CPU", un: "% de um núcleo", d: 1, txt: "Só com carga leve: com carga máxima os dois ficam no teto." }
   };
-  var atual = "M4", abas = $("abas");
+  var atual = "M1", abas = $("abas");
   Array.prototype.forEach.call($("tipos").children, function (b) { b.addEventListener("click", function () { tipo = b.dataset.t; render(); }); });
   Object.keys(METS).forEach(function (m) {
     var b = document.createElement("button");
@@ -131,7 +131,7 @@
     abas.appendChild(b);
   });
 
-  var tipo = "pontos";
+  var tipo = "box";
   function quantil(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }), p = (s.length - 1) * q, f = Math.floor(p); return s[f] + (s[Math.min(f + 1, s.length - 1)] - s[f]) * (p - f); }
   function dp(a) { var mu = media(a); return Math.sqrt(a.reduce(function (s, v) { return s + (v - mu) * (v - mu); }, 0) / (a.length - 1)); }
   function desenhaFaixa(s, tipo, v, x, y, cor, ref) {
@@ -355,9 +355,9 @@
     else if (e.key === "g" || e.key === "G") glossario();
   });
   var mt = /^#detalhes(?:-(pontos|box|violino))?$/.exec(location.hash);
-  if (mt) { $("detalhes").open = true; if (mt[1]) { tipo = mt[1]; atual = "M1"; render(); } }
+  if (mt) { $("detalhes").open = true; if (mt[1]) { tipo = mt[1]; render(); } }
   if (location.hash === "#apresentacao") apresentacao(true);
   else if (location.hash === "#roteiro") roteiro();
   else if (location.hash === "#glossario") glossario();
-  else if (/^#passo[0-4]$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
+  else if (/^#passo[0-5]$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
 })();
