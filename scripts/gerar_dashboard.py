@@ -57,7 +57,19 @@ def construir(coleta: str) -> dict:
     arq = sorted((RAIZ / "data" / "impacto").glob("impacto_*.csv"))[-1]
     imp = pd.read_csv(arq)
     pulls = {r["software"]: int(r["valor"]) for _, r in imp[imp["metrica"] == "pulls_total"].iterrows()}
+    def valor(sw, prefixo):
+        r = imp[(imp["software"] == sw) & (imp["metrica"].str.startswith(prefixo))]
+        return int(r["valor"].astype(float).sum())
+
+    adocao = [
+        {"nome": "Downloads da imagem (Docker Hub)", **{sw: valor(sw, "pulls_total") for sw in ("Redis", "Valkey")}},
+        {"nome": "Downloads do cliente Python por mês", **{sw: valor(sw, "downloads_cliente_python") for sw in ("Redis", "Valkey")}},
+        {"nome": "Downloads de clientes Node.js por mês", **{sw: valor(sw, "downloads_npm") for sw in ("Redis", "Valkey")}},
+        {"nome": "Instalações Homebrew em 30 dias", **{sw: valor(sw, "instalacoes_homebrew_30d") for sw in ("Redis", "Valkey")}},
+        {"nome": "Estrelas no GitHub", **{sw: valor(sw, "estrelas_github") for sw in ("Redis", "Valkey")}},
+    ]
     return {
+        "adocao": adocao,
         "coleta": coleta, "gerado_em": datetime.now().isoformat(timespec="minutes"), "coletado_em": str(runs["inicio"].min())[:10],
         "execucoes_validas": int(len(runs)), "n_por_tratamento": int(runs.groupby(["software", "comando", "pipeline", "taxa"]).size().min()),
         "condicoes": condicoes, "testes": tabela, "interacao": interacao,

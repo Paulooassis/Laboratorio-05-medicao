@@ -47,61 +47,16 @@
 
   /* Gráfico 1: adoção */
   $("p1").innerHTML = "O Redis é o servidor de cache mais usado do mundo. O Valkey nasceu dele em 2024, fala o mesmo protocolo e pode ser instalado no lugar do Redis trocando a imagem do contêiner. Por isso, muitas equipes têm essa decisão pela frente.";
-  (function () {
-    var W = 640, H = 120, s = svg(W, H), x = escala(0, pulls.Redis, 90, W - 150);
-    [["Redis", "var(--redis)"], ["Valkey", "var(--valkey)"]].forEach(function (r, k) {
-      var y = 30 + k * 48, v = pulls[r[0]];
-      s.appendChild(el("text", { x: 0, y: y + 5, class: "forte" }, r[0]));
-      s.appendChild(el("rect", { x: 90, y: y - 14, width: Math.max(3, x(v) - 90), height: 28, rx: 3, fill: r[1] }));
-      s.appendChild(el("text", { x: x(v) + 8, y: y + 5, class: "forte" }, humano(v)));
-    });
-    s.setAttribute("aria-label", "Downloads da imagem oficial: Redis " + humano(pulls.Redis) + ", Valkey " + humano(pulls.Valkey));
-    $("g-adocao").appendChild(s);
-  })();
   $("x1").innerHTML = "O Valkey tem " + fmt(shareValkey, 1) + "% dos downloads acumulados, mas ficou com cerca de 21% dos novos entre 17/11 e 29/11/2026. Fonte: Docker Hub, em " + dataBr(D.impacto.data) + ".";
 
   /* Gráfico 2: memória */
   $("p2").innerHTML = "Em média, o Redis usou " + fmt(memRedis, 0) + " MiB e o Valkey " + fmt(memValkey, 0) + " MiB. A diferença apareceu nas quatro situações testadas e é a única que os testes estatísticos confirmam.";
-  (function () {
-    var W = 640, lh = 74, H = 28 + memTs.length * lh, ml = 170, s = svg(W, H);
-    var mx = Math.max.apply(null, memTs.map(function (t) { return t.redis; })) * 1.12, x = escala(0, mx, ml, W - 90);
-    memTs.forEach(function (t, k) {
-      var y0 = 8 + k * lh;
-      s.appendChild(el("text", { x: 0, y: y0 + 34, class: "forte" }, cond(t)));
-      [["Redis", t.redis, "var(--redis)"], ["Valkey", t.valkey, "var(--valkey)"]].forEach(function (b, j) {
-        var y = y0 + j * 28;
-        s.appendChild(el("rect", { x: ml, y: y + 2, width: x(b[1]) - ml, height: 22, rx: 2, fill: b[2] }));
-        s.appendChild(el("text", { x: x(b[1]) + 6, y: y + 18, class: j ? "forte" : "" }, b[0] + " " + fmt(b[1], 0) + (j ? "  (" + sinal(t.dif, 0) + "%)" : "")));
-      });
-    });
-    s.setAttribute("aria-label", "Memória do Redis e do Valkey em quatro cenários; o Valkey usa cerca de 20% menos");
-    $("g-mem").appendChild(s);
-  })();
   $("x2").innerHTML = "Cuidado ao extrapolar: nossa base de dados é pequena (cerca de 25 MB), e boa parte dessa economia é o custo fixo de cada servidor (~12 MiB). Em bases grandes, a diferença relativa tende a ser menor.";
 
   /* Gráfico 3: velocidade (vazão) com margem de erro */
   var todos = getTs.concat(setTs);
-  $("p3").innerHTML = "Na <b>leitura</b>, o Valkey ficou igual ao Redis. Na <b>escrita</b>, ficou cerca de " + r0(setDif) + "% abaixo nos dois formatos, mas " + (nenhumConfirmado ? "o teste estatístico não confirma a diferença em nenhum dos dois" : "a margem de erro é grande") + ". Com " + D.n_por_tratamento + " repetições, o resultado é um alerta e não uma prova.";
-  (function () {
-    var W = 640, lh = 56, H = 56 + todos.length * lh, ml = 170, mr = 130, s = svg(W, H);
-    var lo = Math.min(0, Math.min.apply(null, todos.map(function (t) { return t.ic_inf; }))) - 6, hi = Math.max(0, Math.max.apply(null, todos.map(function (t) { return t.ic_sup; }))) + 6;
-    var x = escala(lo, hi, ml, W - mr);
-    for (var v = Math.ceil(lo / 10) * 10; v <= hi; v += 10) s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 6, y2: H - 40, class: v === 0 ? "zero" : "grade" }));
-    for (var u = Math.ceil(lo / 20) * 20; u <= hi; u += 20) s.appendChild(el("text", { x: x(u), y: H - 22, "text-anchor": "middle" }, (u > 0 ? "+" : u < 0 ? "−" : "") + Math.abs(u) + "%"));
-    s.appendChild(el("text", { x: x(0) - 8, y: H - 4, "text-anchor": "end" }, "← Valkey mais lento"));
-    s.appendChild(el("text", { x: x(0) + 8, y: H - 4 }, "Valkey mais rápido →"));
-    todos.forEach(function (t, k) {
-      var y = 34 + k * lh, queda = t.dif <= -10, cor = queda ? "var(--ruim)" : "var(--mudo)";
-      s.appendChild(el("text", { x: 0, y: y + 5, class: "forte" }, cond(t)));
-      s.appendChild(el("line", { x1: x(t.ic_inf), x2: x(t.ic_sup), y1: y, y2: y, stroke: cor, "stroke-width": 3, "stroke-linecap": "round" }));
-      s.appendChild(el("circle", { cx: x(t.dif), cy: y, r: 7, fill: cor }));
-      s.appendChild(el("text", { x: x(t.dif), y: y - 14, "text-anchor": "middle", class: "forte" }, sinal(t.dif, 0) + "%"));
-      s.appendChild(el("text", { x: W - mr + 14, y: y + 5, style: "fill:" + (t.sig ? "var(--ok)" : "var(--mudo)") }, t.sig ? "✓ confirmado" : "não confirmado"));
-    });
-    s.setAttribute("aria-label", "Diferença de velocidade do Valkey em relação ao Redis, com margem de erro, em leitura e escrita");
-    $("g-vel").appendChild(s);
-  })();
-  $("x3").innerHTML = "Como ler: o ponto é a diferença estimada; a barra é a margem de erro de 95%. Quando a barra cruza a linha do zero, os dados não excluem que os dois sejam iguais. O selo \"confirmado\" vem do teste estatístico com correção para vários testes, que é mais rígido que a barra sozinha.";
+  $("p3").innerHTML = "Na <b>leitura</b>, o Valkey ficou igual ao Redis. Na <b>escrita</b>, ficou cerca de " + r0(setDif) + "% abaixo nos dois formatos, mas as formas se sobrepõem em parte e " + (nenhumConfirmado ? "o teste estatístico não confirma a diferença em nenhum dos dois" : "a margem de erro é grande") + ". Com " + D.n_por_tratamento + " repetições, o resultado é um alerta e não uma prova.";
+  $("x3").innerHTML = "Como ler: cada violino mostra onde as 5 medições se concentram (mais largo = mais medições), os pontos são as medições e o traço grosso é a mediana. A linha vertical é a mediana do Redis. A forma é aproximada com tão poucos pontos. O selo vem do teste estatístico com correção para vários testes.";
 
   /* Ações e limites */
   $("fazer").innerHTML =
@@ -122,7 +77,7 @@
     M4: { nome: "Memória", un: "MiB", d: 1, txt: "Quanto menos, melhor." },
     M5: { nome: "CPU", un: "% de um núcleo", d: 1, txt: "Só com carga leve: com carga máxima os dois ficam no teto." }
   };
-  var atual = "M1", abas = $("abas");
+  var atual = "M2", abas = $("abas");
   Array.prototype.forEach.call($("tipos").children, function (b) { b.addEventListener("click", function () { tipo = b.dataset.t; render(); }); });
   Object.keys(METS).forEach(function (m) {
     var b = document.createElement("button");
@@ -131,10 +86,10 @@
     abas.appendChild(b);
   });
 
-  var tipo = "box";
+  var tipo = "pontos";
   function quantil(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }), p = (s.length - 1) * q, f = Math.floor(p); return s[f] + (s[Math.min(f + 1, s.length - 1)] - s[f]) * (p - f); }
   function dp(a) { var mu = media(a); return Math.sqrt(a.reduce(function (s, v) { return s + (v - mu) * (v - mu); }, 0) / (a.length - 1)); }
-  function desenhaFaixa(s, tipo, v, x, y, cor, ref) {
+  function desenhaFaixa(s, tipo, v, x, y, cor, ref, un) {
     var med = mediana(v), mn = Math.min.apply(null, v), mx = Math.max.apply(null, v);
     if (tipo === "box") {
       var q1 = quantil(v, .25), q3 = quantil(v, .75), iqr = q3 - q1;
@@ -146,7 +101,7 @@
     } else if (tipo === "violino") {
       var h = 0.9 * Math.min(dp(v), (quantil(v, .75) - quantil(v, .25)) / 1.34 || Infinity) * Math.pow(v.length, -0.2);
       if (!isFinite(h) || h <= 0) h = (mx - mn) / 10 || Math.abs(med) * 0.005 || 1;
-      var a = mn - 3 * h, b = mx + 3 * h, pts = [], dmax = 0, k;
+      var a = mn, b = mx, pts = [], dmax = 0, k;
       for (k = 0; k <= 60; k++) {
         var u = a + (b - a) * k / 60, d = v.reduce(function (acc, w) { return acc + Math.exp(-0.5 * Math.pow((u - w) / h, 2)); }, 0);
         pts.push([u, d]); if (d > dmax) dmax = d;
@@ -160,36 +115,44 @@
     }
     v.forEach(function (w) {
       var c = el("circle", { cx: x(w), cy: y, r: tipo === "pontos" ? 4 : 2.5, fill: cor, "fill-opacity": tipo === "pontos" ? .5 : .9, stroke: cor });
-      c.appendChild(el("title", {}, fmt(w * ref / 100, 2) + " " + METS[atual].un)); s.appendChild(c);
+      c.appendChild(el("title", {}, fmt(w * ref / 100, 2) + " " + un)); s.appendChild(c);
     });
   }
-  function pontos(m, ts) {
-    var W = 640, lane = tipo === "pontos" ? 22 : 30, lh = 2 * lane + 14, H = 34 + ts.length * lh, ml = 170, mr = 70, vals = [];
+  function ticks(a, b) {
+    var r = b - a, p = Math.pow(10, Math.floor(Math.log10(r / 4))), k = [1, 2, 5, 10].filter(function (q) { return r / (q * p) <= 6; })[0], st = k * p, out = [];
+    for (var v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) out.push(v);
+    return { v: out, st: st };
+  }
+  /* Uma faixa por software em cada cenário. norm = true: 100% é a mediana do Redis do cenário. extras: texto sob o nome do cenário. */
+  function distrib(m, ts, tp, norm, extras) {
+    var W = 640, lane = tp === "pontos" ? 22 : 30, lh = 2 * lane + 22, H = 34 + ts.length * lh, ml = 170, mr = 120, vals = [];
     var dados = ts.map(function (t) {
       var c = D.condicoes.filter(function (c) { return c.comando === t.comando && c.pipeline === t.pipeline && c.taxa === t.taxa; })[0];
-      var ref = mediana(c.pontos[m].Redis), n = function (a) { return a.map(function (u) { return u / ref * 100; }); };
-      var p = { Redis: n(c.pontos[m].Redis), Valkey: n(c.pontos[m].Valkey) };
+      var ref = norm ? mediana(c.pontos[m].Redis) : 100, n = function (a) { return a.map(function (u) { return u / ref * 100; }); };
+      var p = norm ? { Redis: n(c.pontos[m].Redis), Valkey: n(c.pontos[m].Valkey) } : c.pontos[m];
       vals = vals.concat(p.Redis, p.Valkey); return { t: t, p: p, ref: ref };
     });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), folga = (hi - lo) * 0.1 || 1;
-    var a = lo - folga, b = hi + folga, x = escala(a, b, ml, W - mr), s = svg(W, H);
-    var pas = (b - a) > 60 ? 20 : (b - a) > 25 ? 10 : 5;
-    for (var v = Math.ceil(a / pas) * pas; v <= b; v += pas) {
-      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 10, y2: H - 22, class: v === 100 ? "zero" : "grade" }));
-      s.appendChild(el("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, fmt(v, 0) + "%"));
-    }
+    var a = lo - folga, b = hi + folga, x = escala(a, b, ml, W - mr), s = svg(W, H), tk = ticks(a, b);
+    tk.v.forEach(function (v) {
+      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 10, y2: H - 22, class: norm && Math.abs(v - 100) < 1e-6 ? "zero" : "grade" }));
+      s.appendChild(el("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, fmt(v, tk.st < 1 ? 1 : 0) + (norm ? "%" : "")));
+    });
     dados.forEach(function (d, k) {
       var y0 = 16 + k * lh;
-      s.appendChild(el("text", { x: 0, y: y0 + lane + 4, class: "forte" }, cond(d.t)));
+      s.appendChild(el("text", { x: 0, y: y0 + lane - 2, class: "forte" }, cond(d.t)));
+      if (extras && extras[k]) s.appendChild(el("text", { x: 0, y: y0 + lane + 16, style: "fill:" + extras[k][1] }, extras[k][0]));
       ["Redis", "Valkey"].forEach(function (sw, j) {
         var y = y0 + lane / 2 + j * lane, cor = sw === "Redis" ? "var(--redis)" : "var(--valkey)";
-        desenhaFaixa(s, tipo, d.p[sw], x, y, cor, d.ref);
+        desenhaFaixa(s, tp, d.p[sw], x, y, cor, d.ref, METS[m].un);
+        if (!norm) s.appendChild(el("text", { x: x(Math.max.apply(null, d.p[sw])) + 12, y: y + 5, style: "fill:" + cor }, fmt(mediana(d.p[sw]), 1)));
         if (k === 0) s.appendChild(el("text", { x: W - mr + 8, y: y + 5, style: "fill:" + cor, class: "forte" }, sw));
       });
     });
-    s.setAttribute("aria-label", METS[m].nome + " por cenário, " + tipo);
+    s.setAttribute("aria-label", METS[m].nome + " por cenário (" + tp + ")");
     return s;
   }
+  function pontos(m, ts) { return distrib(m, ts, tipo, true); }
   var AJUDA = {
     pontos: "Cada ponto é uma medição; o traço vertical é a mediana.",
     box: "A caixa guarda os 50% do meio das medições; o traço grosso é a mediana; as linhas vão até os valores típicos mais extremos.",
@@ -223,6 +186,32 @@
     $("g-mapa").appendChild(s);
   }
   mapa();
+
+  /* Situação: pontos em escala logarítmica, cinco indicadores de adoção */
+  (function () {
+    var W = 700, lh = 54, H = 60 + D.adocao.length * lh, ml = 250, mr = 120, s = svg(W, H);
+    var lg = function (v) { return Math.log10(v); }, x = escala(3, 11, ml, W - mr);
+    [[3, "1 mil"], [4, ""], [5, "100 mil"], [6, ""], [7, "10 mi"], [8, ""], [9, "1 bi"], [10, ""]].forEach(function (t) {
+      s.appendChild(el("line", { x1: x(t[0]), x2: x(t[0]), y1: 8, y2: H - 28, class: "grade" }));
+      s.appendChild(el("text", { x: x(t[0]), y: H - 8, "text-anchor": "middle" }, t[1]));
+    });
+    D.adocao.forEach(function (r, k) {
+      var y = 30 + k * lh, xr = x(lg(r.Redis)), xv = x(lg(r.Valkey));
+      s.appendChild(el("text", { x: 0, y: y + 5, class: "forte" }, r.nome));
+      s.appendChild(el("line", { x1: xv, x2: xr, y1: y, y2: y, stroke: "var(--linha-forte)", "stroke-width": 2 }));
+      var cr = el("circle", { cx: xr, cy: y, r: 7, fill: "var(--redis)" }), cv = el("circle", { cx: xv, cy: y, r: 7, fill: "var(--valkey)" });
+      cr.appendChild(el("title", {}, "Redis: " + fmt(r.Redis, 0))); cv.appendChild(el("title", {}, "Valkey: " + fmt(r.Valkey, 0)));
+      s.appendChild(cr); s.appendChild(cv);
+      s.appendChild(el("text", { x: W - mr + 14, y: y + 5, class: "forte" }, fmt(100 * r.Valkey / r.Redis, r.Valkey / r.Redis < 0.1 ? 1 : 0) + "% do Redis"));
+      if (k === 0) { s.appendChild(el("text", { x: xr, y: y - 14, "text-anchor": "middle", style: "fill:var(--redis)", class: "forte" }, "Redis")); s.appendChild(el("text", { x: xv, y: y - 14, "text-anchor": "middle", style: "fill:var(--valkey)", class: "forte" }, "Valkey")); }
+    });
+    s.setAttribute("aria-label", "Cinco indicadores de adoção do Redis e do Valkey em escala logarítmica");
+    $("g-adocao").appendChild(s);
+  })();
+  /* Memória: boxplot em MiB reais, quatro cenários */
+  $("g-mem").appendChild(distrib("M4", memTs, "box", false));
+  /* Escrita: violino da velocidade (100% = mediana do Redis), com o selo do teste sob cada cenário */
+  $("g-vel").appendChild(distrib("M1", todos, "violino", true, todos.map(function (t) { return t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; })));
 
   function forest(ts) {
     var W = 460, lh = 46, H = 40 + ts.length * lh, ml = 150, mr = 20, s = svg(W, H);

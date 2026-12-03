@@ -31,27 +31,27 @@
   <section class="passo" data-titulo="Situação" aria-labelledby="t1">
     <h2 id="t1">O Redis é o mais usado, e o Valkey já é uma alternativa real</h2>
     <p class="lead" id="p1"></p>
-    <figure><figcaption>Quantas vezes cada imagem oficial foi baixada (Docker Hub)</figcaption><div id="g-adocao"></div></figure>
+    <figure><figcaption>Cinco indicadores de uso, em escala logarítmica (cada marca vale 10 vezes a anterior). À direita: o Valkey como % do Redis</figcaption><div id="g-adocao"></div></figure>
     <p class="extra" id="x1"></p>
   </section>
 
   <section class="passo" data-titulo="O que está bom" aria-labelledby="t2">
     <h2 id="t2">O Valkey usa cerca de 20% menos memória, em todos os cenários</h2>
     <p class="lead" id="p2"></p>
-    <figure><figcaption>Memória usada pelo servidor, em MiB (menos é melhor)</figcaption><div id="g-mem"></div></figure>
+    <figure><figcaption>Boxplot da memória usada (MiB, menos é melhor): a caixa guarda os 50% do meio das 5 medições e os pontos são as medições</figcaption><div id="g-mem"></div></figure>
     <p class="extra" id="x2"></p>
   </section>
 
   <section class="passo" data-titulo="O que preocupa" aria-labelledby="t3">
     <h2 id="t3">Na escrita, o Valkey pareceu cerca de 14% mais lento, mas ainda não dá para afirmar</h2>
     <p class="lead" id="p3"></p>
-    <figure><figcaption>Velocidade do Valkey comparada ao Redis, com a margem de erro (0% = igual)</figcaption><div id="g-vel"></div></figure>
+    <figure><figcaption>Violino da velocidade em cada cenário, em % da mediana do Redis (linha vertical = 100%)</figcaption><div id="g-vel"></div></figure>
     <p class="extra" id="x3"></p>
   </section>
 
-  <section class="passo" data-titulo="Por trás dos números" aria-labelledby="t35">
-    <h2 id="t35">As medições da escrita variam muito, e é por isso que a diferença não se confirma</h2>
-    <p class="lead">Cada ponto é uma medição real. Quando as caixas ou os violinos do Redis e do Valkey se sobrepõem, os dois podem ser iguais. Use as abas para trocar a métrica e os botões para trocar o tipo de gráfico.</p>
+  <section class="passo" data-titulo="Explorar as medições" aria-labelledby="t35">
+    <h2 id="t35">Em quase tudo as medições do Redis e do Valkey se sobrepõem; só a memória se separa</h2>
+    <p class="lead">Explore qualquer métrica. Quando as caixas ou os violinos do Redis e do Valkey se sobrepõem, os dois podem ser iguais. Em todos os cenários, só a memória ficou sem sobreposição. Troque a métrica nas abas e o tipo de gráfico nos botões.</p>
     <div class="abas" role="tablist" id="abas" aria-label="Métrica"></div>
     <p class="leg-met" id="leg-met"></p>
     <div class="seg" id="tipos" role="group" aria-label="Tipo de gráfico">
