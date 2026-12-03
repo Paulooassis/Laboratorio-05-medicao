@@ -36,16 +36,6 @@
   /* Cabeçalho */
   $("atualizado").textContent = "Dados coletados em " + dataBr(D.coletado_em) + " · atualizado em " + dataBr(D.gerado_em) + " às " + D.gerado_em.slice(11, 16) + ".";
 
-  /* Indicadores */
-  function kpi(cls, rot, val, chip, exp, ref) {
-    return "<article class=\"kpi " + cls + "\"><span class=\"rot\">" + rot + "</span><span class=\"val\">" + val + "</span><span class=\"chip " + cls + "\">" + chip + "</span><span class=\"exp\">" + exp + "</span><span class=\"ref-kpi\">" + ref + "</span></article>";
-  }
-  $("kpis").innerHTML =
-    kpi("bom", "Memória usada", "▼ " + r0(memDif) + "% menos", "✓ Bom", "Menos memória permite servidores menores e mais baratos.", "Dado: Redis " + fmt(memRedis, 1) + " MiB × Valkey " + fmt(memValkey, 1) + " MiB (média dos 4 cenários) · p corrigido &lt; 0,0001") +
-    kpi("neutro", "Velocidade de leitura", "= igual", "– Neutro", "A diferença (até " + r0(getMax) + "%) cabe na margem de erro: na prática, empate.", "Dado: diferenças de " + getTs.map(function (t) { return sinal(t.dif, 1) + "%"; }).join(" e ") + " (leitura um por vez e em lote)") +
-    kpi("ruim", "Velocidade de escrita", "▼ " + r0(setDif) + "% menos", "! Atenção", "Pode ser mais lento ao gravar, mas ainda não dá para afirmar.", "Dado: " + setTs.map(function (t) { return sinal(t.dif, 1) + "%"; }).join(" e ") + " (escrita um por vez e em lote) · p corrigido " + setTs.map(function (t) { return fmt(t.p_holm, 2); }).join(" e ")) +
-    kpi("neutro", "Base do estudo", D.execucoes_validas + " testes", "– Limite", D.n_por_tratamento + " por cenário (o plano era 50): poucas repetições para cravar diferenças pequenas.", "Dado: " + D.execucoes_validas + " execuções válidas · " + Math.round(D.execucoes_validas / D.n_por_tratamento) + " cenários × " + D.n_por_tratamento + " repetições · coleta de " + dataBr(D.coletado_em));
-
   /* Gráfico 1: adoção */
   $("p1").innerHTML = "O Redis é o servidor de cache mais usado do mundo e continua muito maior. O Valkey nasceu dele em 2024, fala o mesmo protocolo e pode ser instalado no lugar do Redis trocando a imagem do contêiner. Por isso, muitas equipes têm essa decisão pela frente.";
   $("x1").innerHTML = "O Valkey tem " + fmt(shareValkey, 1) + "% dos downloads acumulados, mas ficou com cerca de 21% dos novos entre 17/11 e 29/11/2026. Fonte: Docker Hub, em " + dataBr(D.impacto.data) + ".";
@@ -56,17 +46,6 @@
 
   /* Gráfico 3: velocidade (vazão) com margem de erro */
   var todos = getTs.concat(setTs);
-
-  /* Ações e limites */
-  $("fazer").innerHTML =
-    "<li><b>Cache de leitura</b><span>Migrar não mostrou perda de desempenho e economiza cerca de " + r0(memDif) + "% de memória.</span></li>" +
-    "<li><b>Carga com muita escrita</b><span>Meça a sua própria carga antes de migrar. Se a queda de ~" + r0(setDif) + "% for real, serão ~17% a mais de capacidade para o mesmo pico.</span></li>" +
-    "<li><b>Próximo passo</b><span>Repetir o estudo em Linux, com 50 repetições por cenário e as versões novas (Redis 8.12, Valkey 9.2). Os scripts já fazem isso.</span></li>";
-  $("limites").innerHTML =
-    "<li><b>Poucas repetições:</b> " + D.n_por_tratamento + " por cenário em vez de 50. Só diferenças grandes, como a de memória, podem ser afirmadas.</li>" +
-    "<li><b>Ambiente:</b> notebook com Windows, o servidor e o gerador de carga na mesma máquina.</li>" +
-    "<li><b>Carga artificial:</b> uma operação por vez, base pequena e configuração padrão.</li>" +
-    "<li><b>Versões:</b> já superadas por Redis 8.12 e Valkey 9.2; uma só máquina e uma só instância.</li>";
 
   /* Detalhes técnicos (métricas, tabela, interação) */
   var METS = {
@@ -141,34 +120,6 @@
     s.setAttribute("aria-label", METS[m].nome + " por cenário (" + tp + ")");
     return s;
   }
-  /* Mapa de calor: todas as comparações de uma vez */
-  function mapa() {
-    var cols = [["GET", 1, 0, "Leitura", "um por vez"], ["GET", 16, 0, "Leitura", "em lote"], ["SET", 1, 0, "Escrita", "um por vez"], ["SET", 16, 0, "Escrita", "em lote"], ["GET", 1, 10000, "Leitura", "carga leve"], ["SET", 1, 10000, "Escrita", "carga leve"]];
-    var linhas = ["M1", "M2", "M3", "M4", "M5"], W = 640, ml = 170, cw = (W - ml) / cols.length, rh = 52, top = 44, H = top + linhas.length * rh + 6, s = svg(W, H);
-    cols.forEach(function (c, j) {
-      s.appendChild(el("text", { x: ml + j * cw + cw / 2, y: 16, "text-anchor": "middle", class: "forte" }, c[3]));
-      s.appendChild(el("text", { x: ml + j * cw + cw / 2, y: 33, "text-anchor": "middle" }, c[4]));
-    });
-    linhas.forEach(function (m, i) {
-      var y = top + i * rh;
-      s.appendChild(el("text", { x: 0, y: y + rh / 2 + 5, class: "forte" }, METS[m].nome));
-      cols.forEach(function (c, j) {
-        var t = D.testes.filter(function (t) { return t.metrica === m && t.comando === c[0] && t.pipeline === c[1] && t.taxa === c[2]; })[0], x = ml + j * cw;
-        if (!t) { s.appendChild(el("rect", { x: x + 2, y: y + 2, width: cw - 4, height: rh - 4, fill: "none", stroke: "var(--linha)" })); s.appendChild(el("text", { x: x + cw / 2, y: y + rh / 2 + 5, "text-anchor": "middle" }, "–")); return; }
-        var melhor = (m === "M1" ? t.dif : -t.dif), mag = Math.abs(t.dif), cor = mag < 5 ? "var(--mudo)" : melhor > 0 ? "var(--ok)" : "var(--ruim)";
-        var op = mag < 5 ? .12 : mag < 10 ? .22 : .4, veredito = mag < 5 ? "igual" : melhor > 0 ? "melhor" : "pior";
-        var r = el("rect", { x: x + 2, y: y + 2, width: cw - 4, height: rh - 4, rx: 3, fill: cor, "fill-opacity": op, stroke: t.sig ? "var(--fg)" : "none", "stroke-width": 2 });
-        r.appendChild(el("title", {}, METS[m].nome + " · " + cond(t) + ": " + sinal(t.dif, 1) + "% (" + veredito + (t.sig ? ", confirmado" : ", não confirmado") + ")"));
-        s.appendChild(r);
-        s.appendChild(el("text", { x: x + cw / 2, y: y + 22, "text-anchor": "middle", class: "forte" }, sinal(t.dif, 0) + "%" + (t.sig ? " ✓" : "")));
-        s.appendChild(el("text", { x: x + cw / 2, y: y + 40, "text-anchor": "middle" }, veredito));
-      });
-    });
-    s.setAttribute("aria-label", "Mapa de calor: diferença do Valkey em relação ao Redis, por métrica e cenário");
-    $("g-mapa").appendChild(s);
-  }
-  mapa();
-
   /* Situação: barras do Valkey como % do Redis em cada indicador de uso */
   (function () {
     var W = 760, lh = 58, H = 40 + D.adocao.length * lh, ml = 310, mr = 130, s = svg(W, H), x = escala(0, 100, ml, W - mr);
@@ -247,12 +198,23 @@
 
   $("n-exec").textContent = D.execucoes_validas; $("n-rep").textContent = D.n_por_tratamento;
 
-  /* Recapitulação: o mapa traz todas as 18 comparações, incluindo as que nenhum gráfico anterior mostrou */
-  $("p9").innerHTML = "O mapa reúne as " + D.testes.length + " comparações, inclusive a resposta típica com um comando por vez e o pior caso em lote, que não apareceram nos gráficos anteriores.";
-  (function () {
-    var n = D.testes.length, sig = D.testes.filter(function (t) { return t.sig; });
-    $("r-mapa").innerHTML = "<p class=\"ficha\"><b>Dados de referência:</b> " + n + " comparações (" + D.execucoes_validas + " execuções, " + D.n_por_tratamento + " por cenário). Teste: " + D.testes[0].teste + ", com correção de Holm para " + n + " testes. Confirmadas (✓): " + sig.length + " de " + n + (sig.length ? " (" + sig.map(function (t) { return METS[t.metrica].nome.toLowerCase(); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") + ")" : "") + ". Diferença menor que 5% é tratada como irrelevante. Fonte: results/completa/testes.csv.</p>";
-  })();
+  /* Conclusão */
+  $("t10").textContent = "Conclusão: o Valkey usa cerca de " + r0(memDif) + "% menos memória e empata na leitura; na escrita há só um indício de perda";
+  var chip = function (cls, txt) { return "<span class=\"chip " + cls + "\">" + txt + "</span>"; };
+  $("concl").innerHTML = "<caption>O que os testes mostraram · mediana de " + D.n_por_tratamento + " medições por cenário · teste " + D.testes[0].teste + " com correção de Holm</caption><thead><tr><th>Achado</th><th>Dado</th><th>Situação</th></tr></thead><tbody>" +
+    "<tr><th scope=\"row\">Memória</th><td>Valkey " + fmt(memValkey, 1) + " MiB × Redis " + fmt(memRedis, 1) + " MiB (" + sinal(memDif, 0) + "%)</td><td>" + chip("bom", "✓ Confirmado nos 4 cenários") + "</td></tr>" +
+    "<tr><th scope=\"row\">Leitura</th><td>Velocidade " + pct(lei[0]) + " e " + pct(lei[1]) + "</td><td>" + chip("neutro", "= Sem diferença detectável") + "</td></tr>" +
+    "<tr><th scope=\"row\">Escrita</th><td>Velocidade " + pct(esc[0]) + " e " + pct(esc[1]) + "; resposta típica em lote " + pct(p50[1]) + "</td><td>" + chip("ruim", "! Indício, não confirmado") + "</td></tr>" +
+    "<tr><th scope=\"row\">Pior caso e CPU</th><td>Pior caso " + pct(p99[0]) + " e " + pct(p99[1]) + "; CPU " + pct(cpu[0]) + " e " + pct(cpu[1]) + "</td><td>" + chip("neutro", "– Sem conclusão, medições instáveis") + "</td></tr></tbody>";
+  $("fazer").innerHTML =
+    "<li><b>Leitura</b><span>Migrar não mostrou perda de desempenho e economiza cerca de " + r0(memDif) + "% de memória.</span></li>" +
+    "<li><b>Escrita</b><span>Meça a sua própria carga antes de migrar. Se a queda de ~" + r0(setDif) + "% for real, serão ~17% a mais de capacidade para o mesmo pico.</span></li>" +
+    "<li><b>Próximo passo</b><span>Repetir em Linux, com 50 repetições por cenário e as versões novas (Redis 8.12, Valkey 9.2). Os scripts já fazem isso.</span></li>";
+  $("limites").innerHTML =
+    "<li><b>Poucas repetições:</b> " + D.n_por_tratamento + " por cenário em vez de 50. Só diferenças grandes, como a de memória, podem ser afirmadas.</li>" +
+    "<li><b>Ambiente:</b> notebook com Windows, servidor e gerador de carga na mesma máquina.</li>" +
+    "<li><b>Carga artificial:</b> uma operação por vez, base pequena, configuração padrão.</li>" +
+    "<li><b>Versões:</b> já superadas por Redis 8.12 e Valkey 9.2; uma máquina, uma instância.</li>";
   function tabela() {
     var h = "<thead><tr><th>Métrica</th><th>Cenário</th><th>Redis</th><th>Valkey</th><th>Diferença (%) [margem 95%]</th><th>p corrigido</th><th>Tamanho do efeito</th><th>Confirmado?</th></tr></thead><tbody>";
     D.testes.forEach(function (t) {
@@ -314,7 +276,6 @@
     ["Memória (MiB)", "Quanto de memória o servidor ocupa. 1 MiB é pouco mais de 1 milhão de bytes."],
     ["Boxplot", "Caixa com os 50% do meio das medições, a mediana no traço e linhas até os extremos típicos."],
     ["Violino", "Forma que mostra onde as medições se concentram; mais largo significa mais medições."],
-    ["Mapa de calor", "Tabela colorida: verde = Valkey melhor, vermelho = pior, cinza = diferença menor que 5%; ✓ = confirmado pelo teste."],
     ["Mediana", "O valor do meio de uma lista ordenada; menos sensível a medições fora do normal que a média."],
     ["Margem de erro (IC 95%)", "Faixa em que a diferença real provavelmente está. Se inclui o zero, pode não haver diferença."],
     ["Confirmado (p corrigido)", "Quando a diferença é grande demais para ser sorte, mesmo depois do ajuste por testar várias coisas (correção de Holm)."],
@@ -358,5 +319,5 @@
   if (location.hash === "#apresentacao") apresentacao(true);
   else if (location.hash === "#roteiro") roteiro();
   else if (location.hash === "#glossario") glossario();
-  else if (/^#passo([0-9]|1[01])$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
+  else if (/^#passo[0-9]$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
 })();

@@ -121,25 +121,18 @@
     <div class="ref" id="r-cpu"></div>
   </section>
 
-  <section class="passo" data-titulo="A resposta" aria-labelledby="t0">
-    <h2 id="t0">A resposta em uma tela: o Valkey economiza memória, e a escrita precisa de mais testes</h2>
-    <div id="kpis" class="kpis"></div>
+  <section class="passo" data-titulo="Conclusão" aria-labelledby="t10">
+    <h2 id="t10"></h2>
+    <table class="tab-doc" id="concl"></table>
+    <div class="dois igual">
+      <div><h3 class="sub-h">O que recomendamos</h3><ul class="acoes-lista" id="fazer"></ul></div>
+      <div><h3 class="sub-h">O que limita estas conclusões</h3><ul class="limites" id="limites"></ul></div>
+    </div>
+    <p class="ficha extra"><b>Fontes:</b> documento final (docs/09), análise e testes (docs/06), ameaças à validade (docs/07), adoção e impacto (docs/08). Dados brutos em data/raw/completa e tabelas em results/completa.</p>
   </section>
 
-  <section class="passo" data-titulo="Recapitulação" aria-labelledby="t9">
-    <h2 id="t9">Recapitulação: de tudo que medimos, só a memória se confirma</h2>
-    <p class="lead" id="p9"></p>
-    <figure class="mapa"><figcaption>Diferença do Valkey em relação ao Redis em cada métrica e cenário. Verde = Valkey melhor · vermelho = pior · cinza = diferença menor que 5% · ✓ = confirmado pelo teste</figcaption><div id="g-mapa"></div></figure>
-    <div class="ref" id="r-mapa"></div>
-  </section>
 
-  <section class="passo" data-titulo="O que fazer" aria-labelledby="t10">
-    <h2 id="t10">Para leitura, migrar compensa; para escrita, meça a sua própria carga antes</h2>
-    <ul class="acoes-lista" id="fazer"></ul>
-    <h3 class="sub-h">O que limita estas conclusões</h3>
-    <ul class="limites" id="limites"></ul>
-    <p class="ficha"><b>Fontes:</b> documento final (docs/09), análise e testes (docs/06), ameaças à validade (docs/07), adoção e impacto (docs/08). Dados brutos em data/raw/completa e tabelas em results/completa.</p>
-  </section>
+
 
   <details id="detalhes" class="detalhes">
     <summary>Detalhes técnicos: tabela de todos os testes estatísticos e efeito do envio em lote</summary>
