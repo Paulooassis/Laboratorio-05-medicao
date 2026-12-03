@@ -18,7 +18,7 @@ São 36 registros, sem erro em nenhuma fonte. Cada número está no CSV com a da
 | Downloads do cliente Python no último mês (PyPI) | 242.121.925 | **250.312.655** (`redis`) | 6.415.109 | **6.154.299** (`valkey`) | https://pypistats.org/api/packages/redis/recent · https://pypistats.org/api/packages/valkey/recent |
 | Downloads de clientes Node.js no último mês (npm) | 247.084.727 | **271.257.806** (`ioredis` + `redis`) | 6.541.146 | **7.851.982** (`iovalkey` + `@valkey/valkey-glide`) | https://api.npmjs.org/downloads/point/last-month/{pacote} |
 | Instalações via Homebrew (365 dias) | 345.662 | **339.707** | 13.870 | **14.673** | https://formulae.brew.sh/api/formula/redis.json · https://formulae.brew.sh/api/formula/valkey.json |
-| Instalações via Homebrew (30 dias) | 23.399 | **23.291** | 1.941 | **2.014** | idem |
+| Instalações via Homebrew | 23.399 | **23.291** | 1.941 | **2.014** | idem |
 | Posição no DB-Engines (*key-value stores*) | 1º | **1º** | 12º | **12º** | https://db-engines.com/en/system/Redis · https://db-engines.com/en/system/Valkey |
 | Posição no DB-Engines (geral) | 8º | **8º** | 87º | **87º** | idem |
 | Estrelas no GitHub | 77.687 | **77.785** | 27.735 | **27.929** | https://api.github.com/repos/redis/redis · https://api.github.com/repos/valkey-io/valkey |

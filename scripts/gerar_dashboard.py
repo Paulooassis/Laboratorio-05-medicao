@@ -65,7 +65,7 @@ def construir(coleta: str) -> dict:
         {"nome": "Downloads da imagem (Docker Hub)", "fonte": "Docker Hub", **{sw: valor(sw, "pulls_total") for sw in ("Redis", "Valkey")}},
         {"nome": "Downloads do cliente Python por mês", "fonte": "PyPI Stats", **{sw: valor(sw, "downloads_cliente_python") for sw in ("Redis", "Valkey")}},
         {"nome": "Downloads de clientes Node.js por mês", "fonte": "npm (redis + ioredis × iovalkey + valkey-glide)", **{sw: valor(sw, "downloads_npm") for sw in ("Redis", "Valkey")}},
-        {"nome": "Instalações Homebrew em 30 dias", "fonte": "Homebrew", **{sw: valor(sw, "instalacoes_homebrew_30d") for sw in ("Redis", "Valkey")}},
+        {"nome": "Instalações Homebrew", "fonte": "Homebrew", **{sw: valor(sw, "instalacoes_homebrew_30d") for sw in ("Redis", "Valkey")}},
         {"nome": "Estrelas no GitHub", "fonte": "GitHub API", **{sw: valor(sw, "estrelas_github") for sw in ("Redis", "Valkey")}},
     ]
     return {
