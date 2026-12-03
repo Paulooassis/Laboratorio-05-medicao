@@ -280,3 +280,14 @@ Gráficos: `interacao_ops_s.png` (diferença Valkey − Redis por *pipeline*, co
 - Nas métricas exploratórias (M2 e M3), nenhuma interação e todos os ICs passam de ±5 p.p.: inconclusivo.
 
 **Resposta a Q4** (*a diferença entre Valkey e Redis muda com o pipeline?*): com n = 5, não há evidência sólida de que mude. A única interação significativa (SET) vem de valores extremos e não aparece nas medianas. A pergunta fica em aberto até uma coleta com n = 50.
+
+## 6.7 Verificação de reprodutibilidade (tarefa 20a, 02/12/2026)
+
+Em macOS (arm64) com Python 3.13 e `requirements-dev.txt`, a partir só dos dados versionados de `data/processed/completa_validado.csv`:
+
+```bash
+python3 -m pytest                                    # todos os testes passam
+for s in validacao_dados analise simulacao_poder diagnostico_ordem interacao; do python3 scripts/$s.py --coleta completa; done
+```
+
+Os cinco scripts rodam sem erro. Os `results/completa/testes.csv` e `interacao.csv` regenerados diferem dos versionados em no máximo 3e-9 (ruído de ponto flutuante entre plataformas), e todas as colunas de texto, decisões e p corrigidos coincidem. Com Python 3.14 as versões fixadas do `requirements.txt` não instalam (sem *wheels*): use Python 3.10 a 3.13.
