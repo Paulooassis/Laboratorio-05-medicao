@@ -187,29 +187,38 @@
   }
   mapa();
 
-  /* Situação: pontos em escala logarítmica, cinco indicadores de adoção */
+  /* Situação: barras do Valkey como % do Redis em cada indicador de uso */
   (function () {
-    var W = 700, lh = 54, H = 60 + D.adocao.length * lh, ml = 250, mr = 120, s = svg(W, H);
-    var lg = function (v) { return Math.log10(v); }, x = escala(3, 11, ml, W - mr);
-    [[3, "1 mil"], [4, ""], [5, "100 mil"], [6, ""], [7, "10 mi"], [8, ""], [9, "1 bi"], [10, ""]].forEach(function (t) {
-      s.appendChild(el("line", { x1: x(t[0]), x2: x(t[0]), y1: 8, y2: H - 28, class: "grade" }));
-      s.appendChild(el("text", { x: x(t[0]), y: H - 8, "text-anchor": "middle" }, t[1]));
+    var W = 760, lh = 50, H = 40 + D.adocao.length * lh, ml = 310, mr = 130, s = svg(W, H), x = escala(0, 100, ml, W - mr);
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 8, y2: H - 26, class: v === 100 ? "zero" : "grade" }));
+      s.appendChild(el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, v + "%"));
     });
+    s.appendChild(el("text", { x: x(100) + 8, y: 20, style: "fill:var(--redis)", class: "forte" }, "Redis = 100%"));
     D.adocao.forEach(function (r, k) {
-      var y = 30 + k * lh, xr = x(lg(r.Redis)), xv = x(lg(r.Valkey));
+      var y = 38 + k * lh, p = 100 * r.Valkey / r.Redis;
       s.appendChild(el("text", { x: 0, y: y + 5, class: "forte" }, r.nome));
-      s.appendChild(el("line", { x1: xv, x2: xr, y1: y, y2: y, stroke: "var(--linha-forte)", "stroke-width": 2 }));
-      var cr = el("circle", { cx: xr, cy: y, r: 7, fill: "var(--redis)" }), cv = el("circle", { cx: xv, cy: y, r: 7, fill: "var(--valkey)" });
-      cr.appendChild(el("title", {}, "Redis: " + fmt(r.Redis, 0))); cv.appendChild(el("title", {}, "Valkey: " + fmt(r.Valkey, 0)));
-      s.appendChild(cr); s.appendChild(cv);
-      s.appendChild(el("text", { x: W - mr + 14, y: y + 5, class: "forte" }, fmt(100 * r.Valkey / r.Redis, r.Valkey / r.Redis < 0.1 ? 1 : 0) + "% do Redis"));
-      if (k === 0) { s.appendChild(el("text", { x: xr, y: y - 14, "text-anchor": "middle", style: "fill:var(--redis)", class: "forte" }, "Redis")); s.appendChild(el("text", { x: xv, y: y - 14, "text-anchor": "middle", style: "fill:var(--valkey)", class: "forte" }, "Valkey")); }
+      s.appendChild(el("rect", { x: ml, y: y - 13, width: Math.max(3, x(p) - ml), height: 26, rx: 2, fill: "var(--valkey)" }));
+      var b = el("text", { x: x(p) + 8, y: y + 5, class: "forte" }, fmt(p, p < 10 ? 1 : 0) + "%"); b.appendChild(el("title", {}, "Valkey " + fmt(r.Valkey, 0) + " · Redis " + fmt(r.Redis, 0))); s.appendChild(b);
     });
-    s.setAttribute("aria-label", "Cinco indicadores de adoção do Redis e do Valkey em escala logarítmica");
+    s.setAttribute("aria-label", "O Valkey como porcentagem do Redis em cinco indicadores de uso");
     $("g-adocao").appendChild(s);
   })();
-  /* Memória: boxplot em MiB reais, quatro cenários */
-  $("g-mem").appendChild(distrib("M4", memTs, "box", false));
+  /* Memória: barras da mediana em MiB nos quatro cenários */
+  (function () {
+    var W = 640, lh = 74, H = 28 + memTs.length * lh, ml = 170, s = svg(W, H), mx = Math.max.apply(null, memTs.map(function (t) { return t.redis; })) * 1.12, x = escala(0, mx, ml, W - 100);
+    memTs.forEach(function (t, k) {
+      var y0 = 8 + k * lh;
+      s.appendChild(el("text", { x: 0, y: y0 + 34, class: "forte" }, cond(t)));
+      [["Redis", t.redis, "var(--redis)"], ["Valkey", t.valkey, "var(--valkey)"]].forEach(function (b, j) {
+        var y = y0 + j * 28;
+        s.appendChild(el("rect", { x: ml, y: y + 2, width: x(b[1]) - ml, height: 22, rx: 2, fill: b[2] }));
+        s.appendChild(el("text", { x: x(b[1]) + 6, y: y + 18, class: j ? "forte" : "" }, b[0] + " " + fmt(b[1], 0) + (j ? "  (" + sinal(t.dif, 0) + "%)" : "")));
+      });
+    });
+    s.setAttribute("aria-label", "Memória do Redis e do Valkey em quatro cenários; o Valkey usa cerca de 20% menos");
+    $("g-mem").appendChild(s);
+  })();
   /* Escrita: violino da velocidade (100% = mediana do Redis), com o selo do teste sob cada cenário */
   $("g-vel").appendChild(distrib("M1", todos, "violino", true, todos.map(function (t) { return t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; })));
 
