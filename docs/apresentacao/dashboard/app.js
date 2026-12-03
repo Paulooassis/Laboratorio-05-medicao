@@ -12,6 +12,7 @@
   var r0 = function (v) { return fmt(Math.round(Math.abs(v)), 0); };
   var sinal = function (v, d) { return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d); };
   var media = function (a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; };
+  function curto(n) { return n >= 1e9 ? fmt(n / 1e9, 1) + " bi" : n >= 1e6 ? fmt(n / 1e6, 0) + " mi" : n >= 1e3 ? fmt(n / 1e3, 0) + " mil" : fmt(n, 0); }
   function humano(n) { return n >= 1e9 ? fmt(n / 1e9, 1) + " bilhões" : fmt(n / 1e6, 0) + " milhões"; }
   function dataBr(iso) { var p = iso.slice(0, 10).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   function el(tag, attrs, txt) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (txt != null) e.textContent = txt; return e; }
@@ -46,7 +47,7 @@
     kpi("neutro", "Base do estudo", D.execucoes_validas + " testes", "– Limite", D.n_por_tratamento + " por cenário (o plano era 50): poucas repetições para cravar diferenças pequenas.");
 
   /* Gráfico 1: adoção */
-  $("p1").innerHTML = "O Redis é o servidor de cache mais usado do mundo. O Valkey nasceu dele em 2024, fala o mesmo protocolo e pode ser instalado no lugar do Redis trocando a imagem do contêiner. Por isso, muitas equipes têm essa decisão pela frente.";
+  $("p1").innerHTML = "O Redis é o servidor de cache mais usado do mundo e continua muito maior. O Valkey nasceu dele em 2024, fala o mesmo protocolo e pode ser instalado no lugar do Redis trocando a imagem do contêiner. Por isso, muitas equipes têm essa decisão pela frente.";
   $("x1").innerHTML = "O Valkey tem " + fmt(shareValkey, 1) + "% dos downloads acumulados, mas ficou com cerca de 21% dos novos entre 17/11 e 29/11/2026. Fonte: Docker Hub, em " + dataBr(D.impacto.data) + ".";
 
   /* Gráfico 2: memória */
@@ -189,17 +190,18 @@
 
   /* Situação: barras do Valkey como % do Redis em cada indicador de uso */
   (function () {
-    var W = 760, lh = 50, H = 40 + D.adocao.length * lh, ml = 310, mr = 130, s = svg(W, H), x = escala(0, 100, ml, W - mr);
+    var W = 760, lh = 58, H = 40 + D.adocao.length * lh, ml = 310, mr = 130, s = svg(W, H), x = escala(0, 100, ml, W - mr);
     [0, 25, 50, 75, 100].forEach(function (v) {
       s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 8, y2: H - 26, class: v === 100 ? "zero" : "grade" }));
-      s.appendChild(el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, v + "%"));
+      s.appendChild(el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, v === 100 ? "100" : String(v)));
     });
-    s.appendChild(el("text", { x: x(100) + 8, y: 20, style: "fill:var(--redis)", class: "forte" }, "Redis = 100%"));
+    s.appendChild(el("text", { x: x(100) + 8, y: 20, style: "fill:var(--redis)", class: "forte" }, "= o Redis"));
     D.adocao.forEach(function (r, k) {
       var y = 38 + k * lh, p = 100 * r.Valkey / r.Redis;
       s.appendChild(el("text", { x: 0, y: y + 5, class: "forte" }, r.nome));
       s.appendChild(el("rect", { x: ml, y: y - 13, width: Math.max(3, x(p) - ml), height: 26, rx: 2, fill: "var(--valkey)" }));
-      var b = el("text", { x: x(p) + 8, y: y + 5, class: "forte" }, fmt(p, p < 10 ? 1 : 0) + "%"); b.appendChild(el("title", {}, "Valkey " + fmt(r.Valkey, 0) + " · Redis " + fmt(r.Redis, 0))); s.appendChild(b);
+      s.appendChild(el("text", { x: x(p) + 8, y: y + 5, class: "forte" }, fmt(p, p < 10 ? 1 : 0) + " a cada 100"));
+      s.appendChild(el("text", { x: x(p) + 8, y: y + 21 }, "Valkey " + curto(r.Valkey) + " · Redis " + curto(r.Redis)));
     });
     s.setAttribute("aria-label", "O Valkey como porcentagem do Redis em cinco indicadores de uso");
     $("g-adocao").appendChild(s);
