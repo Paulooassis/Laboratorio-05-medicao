@@ -251,7 +251,19 @@
   function fechar() { if (!painel.hidden) { painel.hidden = true; if (voltaFoco) voltaFoco.focus(); } }
   function roteiro() { abrir("Roteiro de apresentação", ROTEIRO); }
   function glossario() { abrir("Glossário", "<dl>" + GLOSS.map(function (g) { return "<dt>" + g[0] + "</dt><dd>" + g[1] + "</dd>"; }).join("") + "</dl>"); }
-  $("b-roteiro").addEventListener("click", roteiro); $("b-gloss").addEventListener("click", glossario); $("b-fechar").addEventListener("click", fechar);
+  /* Tema claro/escuro */
+  var temaBtn = $("b-tema"), mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function temaAtual() { return document.documentElement.getAttribute("data-theme") || (mq.matches ? "dark" : "light"); }
+  function rotuloTema() { var escuro = temaAtual() === "dark"; temaBtn.textContent = escuro ? "Modo claro" : "Modo escuro"; temaBtn.setAttribute("aria-pressed", escuro); }
+  try { var salvo = localStorage.getItem("tema"); if (salvo === "dark" || salvo === "light") document.documentElement.setAttribute("data-theme", salvo); } catch (e) {}
+  temaBtn.addEventListener("click", function () {
+    var novo = temaAtual() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", novo);
+    try { localStorage.setItem("tema", novo); } catch (e) {}
+    rotuloTema();
+  });
+  rotuloTema();
+  $("b-gloss").addEventListener("click", glossario); $("b-fechar").addEventListener("click", fechar);
 
   /* Modo apresentação */
   var passos = Array.prototype.slice.call(document.querySelectorAll(".passo")), idx = 0, ativo = false, raiz = document.documentElement;

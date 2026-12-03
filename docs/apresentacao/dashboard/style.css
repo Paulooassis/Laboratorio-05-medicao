@@ -16,6 +16,11 @@
     --ok: #5cd195; --ok-bg: #12301f; --ruim: #ff8f85; --ruim-bg: #3a1815; --neutro: #b4b9c4; --neutro-bg: #1f232a; color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+  --bg: #101216; --fg: #f1f2f4; --mudo: #b4b9c4; --linha: #2a2e36; --linha-forte: #474c58; --hover: #181b21;
+  --acento: #7fa8ea; --redis: #a3abb9; --valkey: #7fa8ea;
+  --ok: #5cd195; --ok-bg: #12301f; --ruim: #ff8f85; --ruim-bg: #3a1815; --neutro: #b4b9c4; --neutro-bg: #1f232a; color-scheme: dark;
+}
 html { font-size: 16px; }
 html.apresentacao { font-size: clamp(20px, 1.9vw, 30px); }
 * { box-sizing: border-box; }
