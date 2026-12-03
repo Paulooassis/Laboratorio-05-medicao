@@ -150,3 +150,15 @@ html.apresentacao .ref caption { font-size: .7rem; }
 html.apresentacao .ref th, html.apresentacao .ref td { padding-block: 2px; }
 html.apresentacao .ficha { font-size: .8rem; }
 html.apresentacao figure svg { max-height: calc(100vh - 28rem); }
+
+/* Tabelas de contexto e de método */
+.tab-doc { width: 100%; border-collapse: collapse; margin-top: var(--s2); }
+.tab-doc caption { text-align: left; color: var(--mudo); padding-bottom: var(--s2); font-size: .9375rem; }
+.tab-doc th, .tab-doc td { text-align: left; white-space: normal; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--linha); vertical-align: top; }
+.tab-doc thead th { color: var(--mudo); font-weight: 500; border-bottom-color: var(--linha-forte); }
+.tab-doc tbody th { font-weight: 600; }
+.tab-doc th:first-child, .tab-doc td:first-child { padding-left: 0; }
+html.apresentacao .tab-doc { font-size: .8rem; }
+html.apresentacao .tab-doc th, html.apresentacao .tab-doc td { padding-block: 3px; }
+html.apresentacao .dois.igual { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); }
+html.apresentacao .metodo { font-size: .8rem; }

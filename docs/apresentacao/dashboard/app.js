@@ -56,8 +56,6 @@
 
   /* Gráfico 3: velocidade (vazão) com margem de erro */
   var todos = getTs.concat(setTs);
-  $("p3").innerHTML = "Na <b>leitura</b>, o Valkey ficou igual ao Redis. Na <b>escrita</b>, ficou cerca de " + r0(setDif) + "% abaixo nos dois formatos, mas as formas se sobrepõem em parte e " + (nenhumConfirmado ? "o teste estatístico não confirma a diferença em nenhum dos dois" : "a margem de erro é grande") + ". Com " + D.n_por_tratamento + " repetições, o resultado é um alerta e não uma prova.";
-  $("x3").innerHTML = "Como ler: cada violino mostra onde as 5 medições se concentram (mais largo = mais medições), os pontos são as medições e o traço grosso é a mediana. A linha vertical é a mediana do Redis. A forma é aproximada com tão poucos pontos. O selo vem do teste estatístico com correção para vários testes.";
 
   /* Ações e limites */
   $("fazer").innerHTML =
@@ -204,9 +202,7 @@
     s.setAttribute("aria-label", "Memória do Redis e do Valkey em quatro cenários; o Valkey usa cerca de 20% menos");
     $("g-mem").appendChild(s);
   })();
-  /* Escrita: violino da velocidade (100% = mediana do Redis), com o selo do teste sob cada cenário */
-  $("g-vel").appendChild(distrib("M1", todos, "violino", true, todos.map(function (t) { return t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; })));
-  /* Tabelas de dados de referência, uma por seção */
+  /* Tabela de dados de referência de uma seção */
   function refMetrica(id, m, ts) {
     var d = METS[m].d, h = "<table><caption>Dados de referência · " + METS[m].nome + " (" + METS[m].un + ") · mediana de " + D.n_por_tratamento + " medições por cenário · Fonte: results/completa/testes.csv</caption><thead><tr><th>Cenário</th><th>Redis</th><th>Valkey</th><th>Diferença [margem 95%]</th><th>p corrigido</th><th>Confirmado?</th></tr></thead><tbody>";
     ts.forEach(function (t) {
@@ -215,28 +211,48 @@
     });
     $(id).innerHTML = h + "</tbody></table>";
   }
-  function porMetrica(m) { return todos.map(function (c) { return D.testes.filter(function (u) { return u.metrica === m && u.comando === c.comando && u.pipeline === c.pipeline && u.taxa === c.taxa; })[0]; }).filter(Boolean); }
   (function () {
     var h = "<table><caption>Dados de referência · valores em " + dataBr(D.impacto.data) + " · coletados por script, com fonte e URL em data/impacto/</caption><thead><tr><th>Indicador</th><th>Redis</th><th>Valkey</th><th>Valkey a cada 100</th><th>Fonte</th></tr></thead><tbody>";
     D.adocao.forEach(function (r) { h += "<tr><td>" + r.nome + "</td><td>" + fmt(r.Redis, 0) + "</td><td>" + fmt(r.Valkey, 0) + "</td><td>" + fmt(100 * r.Valkey / r.Redis, 1) + "</td><td>" + r.fonte + "</td></tr>"; });
     $("r-adocao").innerHTML = h + "</tbody></table>";
   })();
   refMetrica("r-mem", "M4", memTs);
-  refMetrica("r-vel", "M1", todos.map(function (c) { return c; }));
-  refMetrica("r-p50", "M2", porMetrica("M2"));
-  refMetrica("r-p99", "M3", porMetrica("M3"));
-  (function () {
-    var n = D.testes.length, sig = D.testes.filter(function (t) { return t.sig; }).length;
-    $("r-mapa").innerHTML = "<p class=\"ficha\"><b>Dados de referência:</b> " + n + " comparações (" + D.execucoes_validas + " execuções, " + D.n_por_tratamento + " por cenário). Teste: " + D.testes[0].teste + ", com correção de Holm para " + n + " testes. Confirmadas (✓): " + sig + " de " + n + (sig ? " (" + D.testes.filter(function (t) { return t.sig; }).map(function (t) { return METS[t.metrica].nome.toLowerCase(); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") + ")" : "") + ". Diferença menor que 5% é tratada como irrelevante. Fonte: results/completa/testes.csv.</p>";
-  })();
-  /* Resposta típica (p50): boxplot, e pior caso (p99): pontos; o selo do teste vem de cada métrica */
-  function selo(m) { return todos.map(function (c) { var t = D.testes.filter(function (u) { return u.metrica === m && u.comando === c.comando && u.pipeline === c.pipeline && u.taxa === c.taxa; })[0]; return t && t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; }); }
-  $("g-p50").appendChild(distrib("M2", todos, "box", true, selo("M2")));
-  $("g-p99").appendChild(distrib("M3", todos, "pontos", true, selo("M3")));
-  var p50Set = media(D.testes.filter(function (t) { return t.metrica === "M2" && t.comando === "SET" && !t.taxa; }).map(function (t) { return t.dif; }));
-  $("p35").innerHTML = "A resposta típica (o tempo que metade das operações leva) ficou cerca de " + r0(p50Set) + "% maior no Valkey na escrita e igual na leitura. Cada caixa guarda os 50% do meio das " + D.n_por_tratamento + " medições; em alguns cenários as caixas quase não se tocam, mas o teste estatístico, mais rígido, não confirma a diferença em nenhum deles.";
-  $("p36").innerHTML = "O pior caso (o tempo que as 1% de operações mais lentas levam) varia tanto de uma medição para outra que nem a direção da diferença é confiável. Cada ponto é uma medição real.";
 
+  /* Recortes: cada gráfico mostra uma métrica em cenários que nenhum outro gráfico repete */
+  function testesDe(m, cs) { return cs.map(function (c) { return D.testes.filter(function (t) { return t.metrica === m && t.comando === c[0] && t.pipeline === c[1] && t.taxa === c[2]; })[0]; }); }
+  function selo(ts) { return ts.map(function (t) { return t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; }); }
+  function secao(idGraf, idRef, m, cs, tp) { var ts = testesDe(m, cs); $(idGraf).appendChild(distrib(m, ts, tp, true, selo(ts))); refMetrica(idRef, m, ts); return ts; }
+  var pct = function (t) { return sinal(t.dif, 0) + "%"; };
+  var todosFalsos = function (ts) { return ts.every(function (t) { return !t.sig; }); };
+
+  var lei = secao("g-lei", "r-lei", "M1", [["GET", 1, 0], ["GET", 16, 0]], "box");
+  $("t4").textContent = "Na leitura, a velocidade do Valkey é indistinguível da do Redis";
+  $("p4").innerHTML = "A diferença foi de " + pct(lei[0]) + " com um comando por vez e de " + pct(lei[1]) + " em lote, dentro da margem de erro. Cada caixa guarda os 50% do meio das " + D.n_por_tratamento + " medições; as caixas do Redis e do Valkey ficam praticamente sobrepostas.";
+
+  var esc = secao("g-esc", "r-esc", "M1", [["SET", 1, 0], ["SET", 16, 0]], "violino");
+  $("t5").textContent = "Na escrita, o Valkey pareceu cerca de " + r0(setDif) + "% mais lento, mas ainda não dá para afirmar";
+  $("p5").innerHTML = "O Valkey ficou " + pct(esc[0]) + " com um comando por vez e " + pct(esc[1]) + " em lote, " + (todosFalsos(esc) ? "mas o teste estatístico não confirma nenhuma das duas diferenças" : "e parte delas se confirma") + ". As formas mostram onde as medições se concentram (mais largo = mais medições); com só " + D.n_por_tratamento + " pontos, a forma é aproximada.";
+
+  var p50 = secao("g-p50", "r-p50", "M2", [["GET", 16, 0], ["SET", 16, 0]], "pontos");
+  $("t6").textContent = "Com envio em lote, a escrita levou " + r0(p50[1].dif) + "% mais tempo para responder, e a leitura ficou igual";
+  $("p6").innerHTML = "A resposta típica é o tempo que metade das operações leva. Em lote, a leitura variou " + pct(p50[0]) + " e a escrita " + pct(p50[1]) + ". " + (todosFalsos(p50) ? "Nenhuma das duas diferenças é confirmada pelo teste estatístico." : "") + " Cada ponto é uma medição real.";
+
+  var p99 = secao("g-p99", "r-p99", "M3", [["GET", 1, 0], ["SET", 1, 0]], "box");
+  $("t7").textContent = "No pior caso com um comando por vez, as medições variam tanto que as diferenças (" + pct(p99[0]) + " e " + pct(p99[1]) + ") não são confiáveis";
+  $("p7").innerHTML = "O pior caso é o tempo que as 1% de operações mais lentas levam. Com um comando por vez, ele oscila 25% a 30% de uma medição para outra, e as caixas do Redis e do Valkey se sobrepõem. " + (todosFalsos(p99) ? "Nenhuma diferença é confirmada." : "");
+
+  var cpu = secao("g-cpu", "r-cpu", "M5", [["GET", 1, 10000], ["SET", 1, 10000]], "violino");
+  $("t8").textContent = "Com carga leve, o uso de CPU não mostra diferença confirmada (" + pct(cpu[0]) + " na leitura, " + pct(cpu[1]) + " na escrita)";
+  $("p8").innerHTML = "Com carga máxima, a CPU de um núcleo fica no teto nos dois servidores e não diferencia nada. Por isso medimos também com carga leve, de 10 mil operações por segundo. " + (todosFalsos(cpu) ? "Nenhuma diferença é confirmada." : "");
+
+  $("n-exec").textContent = D.execucoes_validas; $("n-rep").textContent = D.n_por_tratamento;
+
+  /* Recapitulação: o mapa traz todas as 18 comparações, incluindo as que nenhum gráfico anterior mostrou */
+  $("p9").innerHTML = "O mapa reúne as " + D.testes.length + " comparações, inclusive a resposta típica com um comando por vez e o pior caso em lote, que não apareceram nos gráficos anteriores.";
+  (function () {
+    var n = D.testes.length, sig = D.testes.filter(function (t) { return t.sig; });
+    $("r-mapa").innerHTML = "<p class=\"ficha\"><b>Dados de referência:</b> " + n + " comparações (" + D.execucoes_validas + " execuções, " + D.n_por_tratamento + " por cenário). Teste: " + D.testes[0].teste + ", com correção de Holm para " + n + " testes. Confirmadas (✓): " + sig.length + " de " + n + (sig.length ? " (" + sig.map(function (t) { return METS[t.metrica].nome.toLowerCase(); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") + ")" : "") + ". Diferença menor que 5% é tratada como irrelevante. Fonte: results/completa/testes.csv.</p>";
+  })();
   function tabela() {
     var h = "<thead><tr><th>Métrica</th><th>Cenário</th><th>Redis</th><th>Valkey</th><th>Diferença (%) [margem 95%]</th><th>p corrigido</th><th>Tamanho do efeito</th><th>Confirmado?</th></tr></thead><tbody>";
     D.testes.forEach(function (t) {
@@ -276,10 +292,10 @@
   var ROTEIRO =
     "<h3>Abertura</h3><p class=\"abertura\">Se a sua equipe usa Redis como cache, vale trocar pelo Valkey? Medimos para responder.</p>" +
     "<h3>Pontos, na ordem da tela</h3><ol>" +
-    "<li><b>Contexto.</b> O Redis tem " + N(humano(pulls.Redis)) + " de downloads; o Valkey, " + N(humano(pulls.Valkey)) + ". Comparamos os dois em " + N(D.execucoes_validas + " testes") + ", " + D.n_por_tratamento + " por cenário. <i>A resposta em uma tela:</i> memória melhor, leitura empatada, escrita em dúvida.</li>" +
-    "<li><b>O que está bom.</b> O Valkey usa " + N(r0(memDif) + "% menos memória") + ", nos 4 cenários.</li>" +
-    "<li><b>Panorama.</b> No mapa geral, só a memória tem ✓. A leitura empata: a diferença máxima foi " + N(r0(getMax) + "%") + ", dentro da margem de erro.</li>" +
-    "<li><b>O que preocupa.</b> Na escrita, o Valkey ficou " + N(r0(setDif) + "% abaixo") + ", mas com só " + N(D.n_por_tratamento + " repetições") + " as formas se sobrepõem e não dá para afirmar. A resposta típica também subiu ~" + N(r0(p50Set) + "%") + ", e o pior caso é instável demais para concluir.</li>" +
+    "<li><b>O que é o Valkey.</b> Um fork do Redis 7.2.4, criado em março de 2024 pela Linux Foundation depois da mudança de licença do Redis (agora BSD-3-Clause no Valkey). Mesmo protocolo e mesmos clientes. O Redis tem " + N(humano(pulls.Redis)) + " de downloads; o Valkey, " + N(humano(pulls.Valkey)) + ".</li>" +
+    "<li><b>Os testes.</b> " + N(D.execucoes_validas + " execuções") + " em 6 cenários (leitura e escrita, um por vez, em lote e com carga leve) e 5 métricas, " + N(D.n_por_tratamento + " repetições") + " por cenário.</li>" +
+    "<li><b>Memória.</b> O Valkey usa " + N(r0(memDif) + "% menos") + ", nos 4 cenários. É a única diferença confirmada.</li>" +
+    "<li><b>Velocidade, resposta e CPU.</b> Leitura: diferença máxima de " + N(r0(getMax) + "%") + ", indistinguível. Escrita: " + N(r0(setDif) + "% abaixo") + ", e em lote a resposta típica foi " + N(r0(p50[1].dif) + "% maior") + ". Nada disso se confirma com " + D.n_por_tratamento + " repetições.</li>" +
     "<li><b>O que fazer.</b> Para leitura, migrar compensa. Para escrita, meça a sua carga antes; a perda, se existir, exigiria ~" + N("17%") + " mais capacidade.</li></ol>" +
     "<h3>Perguntas prováveis</h3><dl>" +
     "<dt>Então o Valkey é mais lento na escrita?</dt><dd>Não dá para afirmar. O sinal é de ~" + r0(setDif) + "%, mas o teste estatístico não a confirma (em um dos formatos a margem até exclui o zero, porém não resiste à correção). Precisa de mais repetições.</dd>" +
@@ -342,5 +358,5 @@
   if (location.hash === "#apresentacao") apresentacao(true);
   else if (location.hash === "#roteiro") roteiro();
   else if (location.hash === "#glossario") glossario();
-  else if (/^#passo[0-7]$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
+  else if (/^#passo([0-9]|1[01])$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
 })();

@@ -22,18 +22,60 @@
 </header>
 
 <main class="wrap" id="principal">
-  <section class="passo" data-titulo="O contexto" aria-labelledby="t1">
+  <section class="passo" data-titulo="O que é o Valkey" aria-labelledby="t1a">
+    <h2 id="t1a">O Valkey é um fork do Redis: fala a mesma língua, mas tem outra origem, outra licença e outro mantenedor</h2>
+    <p class="lead">Em 2024, o Redis mudou de licença, e a Linux Foundation criou o Valkey a partir do Redis 7.2.4. Os dois usam o mesmo protocolo e os mesmos clientes, então trocar um pelo outro é, na prática, trocar a imagem do contêiner.</p>
+    <table class="tab-doc">
+      <caption>Redis e Valkey lado a lado · Fonte: docs/01-software-e-criterios.md</caption>
+      <thead><tr><th>Característica</th><th>Redis</th><th>Valkey</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Origem</th><td>Projeto original, de 2009</td><td>Fork do Redis 7.2.4, criado em março de 2024</td></tr>
+        <tr><th scope="row">Mantenedor</th><td>Redis Ltd.</td><td>Linux Foundation (comunidade)</td></tr>
+        <tr><th scope="row">Licença</th><td>RSALv2 / SSPLv1 / AGPLv3 (a partir do 8.0)</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row">Protocolo e clientes</th><td>RESP, clientes Redis</td><td>O mesmo: RESP, os mesmos clientes</td></tr>
+        <tr><th scope="row">Serviço gerenciado</th><td>Redis Cloud, Azure, AWS</td><td>AWS ElastiCache for Valkey</td></tr>
+        <tr><th scope="row">Versão testada</th><td>8.10.3</td><td>9.1.3</td></tr>
+      </tbody>
+    </table>
+    <p class="extra">O que mudou é de origem e de licença. Se o desempenho também mudou, é o que este estudo mediu.</p>
+  </section>
+
+  <section class="passo" data-titulo="Quanto é usado" aria-labelledby="t1">
     <h2 id="t1">O Redis ainda é muito maior, mas o Valkey já tem uso real e crescente</h2>
     <p class="lead" id="p1"></p>
-    <p class="metodo"><b>Como medimos:</b> Redis 8.10.3 e Valkey 9.1.3, na mesma máquina e com a mesma carga, em 4 cenários (leitura e escrita, um comando por vez e em lote), com 5 repetições cada.</p>
     <figure><figcaption>Para cada 100 usos do Redis, quantos o Valkey tem (a linha à direita representa o Redis)</figcaption><div id="g-adocao"></div></figure>
     <div class="ref" id="r-adocao"></div>
     <p class="extra" id="x1"></p>
   </section>
 
-  <section class="passo" data-titulo="A resposta" aria-labelledby="t0">
-    <h2 id="t0">A resposta em uma tela: o Valkey economiza memória, e a escrita precisa de mais testes</h2>
-    <div id="kpis" class="kpis"></div>
+  <section class="passo" data-titulo="Os testes" aria-labelledby="t1b">
+    <h2 id="t1b">Fizemos <span id="n-exec"></span> testes controlados, em 6 cenários e 5 métricas</h2>
+    <div class="dois igual">
+      <table class="tab-doc">
+        <caption>O que pedimos ao servidor</caption>
+        <thead><tr><th>Cenário</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Leitura · um por vez</th><td>Busca um dado e espera a resposta (GET)</td></tr>
+          <tr><th scope="row">Leitura · em lote</th><td>Busca 16 dados de uma vez</td></tr>
+          <tr><th scope="row">Escrita · um por vez</th><td>Grava um dado e espera a resposta (SET)</td></tr>
+          <tr><th scope="row">Escrita · em lote</th><td>Grava 16 dados de uma vez</td></tr>
+          <tr><th scope="row">Leitura · carga leve</th><td>Ritmo fixo de 10 mil operações por segundo</td></tr>
+          <tr><th scope="row">Escrita · carga leve</th><td>Ritmo fixo de 10 mil operações por segundo</td></tr>
+        </tbody>
+      </table>
+      <table class="tab-doc">
+        <caption>O que medimos</caption>
+        <thead><tr><th>Métrica</th><th>Significa</th><th>Melhor</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Velocidade</th><td>Operações concluídas por segundo</td><td>mais</td></tr>
+          <tr><th scope="row">Resposta típica (p50)</th><td>Tempo que metade das operações leva, em ms</td><td>menos</td></tr>
+          <tr><th scope="row">Pior caso (p99)</th><td>Tempo que 99% das operações levam, em ms</td><td>menos</td></tr>
+          <tr><th scope="row">Memória</th><td>Memória ocupada pelo servidor, em MiB</td><td>menos</td></tr>
+          <tr><th scope="row">CPU</th><td>Uso de um núcleo do processador, em %</td><td>menos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="metodo"><b>Como medimos:</b> carga máxima nos 4 primeiros cenários (velocidade, tempos de resposta e memória) e carga leve nos 2 últimos (CPU). Imagens oficiais, configuração padrão, mesma máquina e mesma carga. Cada execução sobe um contêiner novo, grava 100 mil chaves de 256 bytes e aplica 30 segundos de carga, em ordem sorteada. São <span id="n-rep"></span> repetições por cenário. Fonte: docs/09, seção 2.</p>
   </section>
 
   <section class="passo" data-titulo="O que está bom" aria-labelledby="t2">
@@ -44,38 +86,55 @@
     <p class="extra" id="x2"></p>
   </section>
 
-  <section class="passo" data-titulo="Panorama" aria-labelledby="t25">
-    <h2 id="t25">No panorama geral, só a memória se confirma; o resto é empate ou incerto</h2>
-    <figure class="mapa"><figcaption>Mapa geral: diferença do Valkey em relação ao Redis em cada medição. Verde = Valkey melhor · vermelho = pior · cinza = diferença menor que 5% · ✓ = confirmado pelo teste</figcaption><div id="g-mapa"></div></figure>
-    <div class="ref" id="r-mapa"></div>
-    <p class="extra">Como ler: cada quadrado compara o Valkey com o Redis em uma métrica e um cenário. O ✓ marca o que o teste estatístico confirma. Leitura empata; a escrita aparece como "pior", mas sem confirmação.</p>
+  <section class="passo" data-titulo="Leitura" aria-labelledby="t4">
+    <h2 id="t4"></h2>
+    <p class="lead" id="p4"></p>
+    <figure><figcaption>Boxplot da velocidade de leitura, um por vez e em lote, em % da mediana do Redis (linha vertical = 100%; mais é melhor)</figcaption><div id="g-lei"></div></figure>
+    <div class="ref" id="r-lei"></div>
   </section>
 
-  <section class="passo" data-titulo="O que preocupa" aria-labelledby="t3">
-    <h2 id="t3">Na escrita, o Valkey pareceu cerca de 14% mais lento, mas ainda não dá para afirmar</h2>
-    <p class="lead" id="p3"></p>
-    <figure><figcaption>Violino da velocidade em cada cenário, em % da mediana do Redis (linha vertical = 100%)</figcaption><div id="g-vel"></div></figure>
-    <div class="ref" id="r-vel"></div>
-    <p class="extra" id="x3"></p>
+  <section class="passo" data-titulo="Escrita" aria-labelledby="t5">
+    <h2 id="t5"></h2>
+    <p class="lead" id="p5"></p>
+    <figure><figcaption>Violino da velocidade de escrita, um por vez e em lote, em % da mediana do Redis (mais é melhor)</figcaption><div id="g-esc"></div></figure>
+    <div class="ref" id="r-esc"></div>
   </section>
 
-
-  <section class="passo" data-titulo="Resposta típica" aria-labelledby="t37">
-    <h2 id="t37">A escrita também respondeu mais devagar no caso típico, mas o teste não confirma</h2>
-    <p class="lead" id="p35"></p>
-    <figure><figcaption>Boxplot da resposta típica (p50) em cada cenário, em % da mediana do Redis (linha vertical = 100%; menos é melhor)</figcaption><div id="g-p50"></div></figure>
+  <section class="passo" data-titulo="Resposta típica" aria-labelledby="t6">
+    <h2 id="t6"></h2>
+    <p class="lead" id="p6"></p>
+    <figure><figcaption>Resposta típica (p50) com envio em lote, leitura e escrita, uma medição por ponto, em % da mediana do Redis (menos é melhor)</figcaption><div id="g-p50"></div></figure>
     <div class="ref" id="r-p50"></div>
   </section>
 
-  <section class="passo" data-titulo="Pior caso" aria-labelledby="t38">
-    <h2 id="t38">No pior caso, as medições são tão dispersas que não dá para concluir nada</h2>
-    <p class="lead" id="p36"></p>
-    <figure><figcaption>Resposta no pior caso (p99) em cada cenário, uma medição por ponto, em % da mediana do Redis (menos é melhor)</figcaption><div id="g-p99"></div></figure>
+  <section class="passo" data-titulo="Pior caso" aria-labelledby="t7">
+    <h2 id="t7"></h2>
+    <p class="lead" id="p7"></p>
+    <figure><figcaption>Boxplot da resposta no pior caso (p99) com envio um por vez, em % da mediana do Redis (menos é melhor)</figcaption><div id="g-p99"></div></figure>
     <div class="ref" id="r-p99"></div>
   </section>
 
-  <section class="passo" data-titulo="O que fazer" aria-labelledby="t4">
-    <h2 id="t4">Para leitura, migrar compensa; para escrita, meça a sua própria carga antes</h2>
+  <section class="passo" data-titulo="CPU" aria-labelledby="t8">
+    <h2 id="t8"></h2>
+    <p class="lead" id="p8"></p>
+    <figure><figcaption>Violino do uso de CPU com carga leve (10 mil operações por segundo), em % da mediana do Redis (menos é melhor)</figcaption><div id="g-cpu"></div></figure>
+    <div class="ref" id="r-cpu"></div>
+  </section>
+
+  <section class="passo" data-titulo="A resposta" aria-labelledby="t0">
+    <h2 id="t0">A resposta em uma tela: o Valkey economiza memória, e a escrita precisa de mais testes</h2>
+    <div id="kpis" class="kpis"></div>
+  </section>
+
+  <section class="passo" data-titulo="Recapitulação" aria-labelledby="t9">
+    <h2 id="t9">Recapitulação: de tudo que medimos, só a memória se confirma</h2>
+    <p class="lead" id="p9"></p>
+    <figure class="mapa"><figcaption>Diferença do Valkey em relação ao Redis em cada métrica e cenário. Verde = Valkey melhor · vermelho = pior · cinza = diferença menor que 5% · ✓ = confirmado pelo teste</figcaption><div id="g-mapa"></div></figure>
+    <div class="ref" id="r-mapa"></div>
+  </section>
+
+  <section class="passo" data-titulo="O que fazer" aria-labelledby="t10">
+    <h2 id="t10">Para leitura, migrar compensa; para escrita, meça a sua própria carga antes</h2>
     <ul class="acoes-lista" id="fazer"></ul>
     <h3 class="sub-h">O que limita estas conclusões</h3>
     <ul class="limites" id="limites"></ul>
