@@ -166,3 +166,8 @@ html.apresentacao .metodo { font-size: .8rem; }
 html.apresentacao .acoes-lista li, html.apresentacao .limites li { font-size: .8rem; padding-block: 3px; }
 html.apresentacao .acoes-lista li { grid-template-columns: 6em minmax(0, 1fr); }
 html.apresentacao .sub-h { font-size: .9rem; margin-top: var(--s3); }
+html.apresentacao #concl { font-size: 1.1rem; }
+html.apresentacao #concl th, html.apresentacao #concl td { padding-block: var(--s2); }
+html.apresentacao #fazer li { font-size: 1.05rem; padding-block: var(--s2); }
+html.apresentacao #ressalva { font-size: 1rem; }
+html.apresentacao .sub-h { font-size: 1.1rem; }

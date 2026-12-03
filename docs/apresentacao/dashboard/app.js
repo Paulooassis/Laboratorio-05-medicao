@@ -47,7 +47,7 @@
   /* Gráfico 3: velocidade (vazão) com margem de erro */
   var todos = getTs.concat(setTs);
 
-  /* Detalhes técnicos (métricas, tabela, interação) */
+  /* Métricas e gráficos */
   var METS = {
     M1: { nome: "Velocidade", un: "operações por segundo", d: 0, txt: "Quanto mais, melhor." },
     M2: { nome: "Resposta típica", un: "ms (p50)", d: 2, txt: "Tempo que metade das operações leva. Quanto menos, melhor." },
@@ -199,56 +199,16 @@
   $("n-exec").textContent = D.execucoes_validas; $("n-rep").textContent = D.n_por_tratamento;
 
   /* Conclusão */
-  $("t10").textContent = "Conclusão: o Valkey usa cerca de " + r0(memDif) + "% menos memória e empata na leitura; na escrita há só um indício de perda";
+  $("t10").textContent = "Conclusão: o Valkey economiza memória e empata na leitura; na escrita, ainda falta confirmar";
   var chip = function (cls, txt) { return "<span class=\"chip " + cls + "\">" + txt + "</span>"; };
-  $("concl").innerHTML = "<caption>O que os testes mostraram · mediana de " + D.n_por_tratamento + " medições por cenário · teste " + D.testes[0].teste + " com correção de Holm</caption><thead><tr><th>Achado</th><th>Dado</th><th>Situação</th></tr></thead><tbody>" +
-    "<tr><th scope=\"row\">Memória</th><td>Valkey " + fmt(memValkey, 1) + " MiB × Redis " + fmt(memRedis, 1) + " MiB (" + sinal(memDif, 0) + "%)</td><td>" + chip("bom", "✓ Confirmado nos 4 cenários") + "</td></tr>" +
-    "<tr><th scope=\"row\">Leitura</th><td>Velocidade " + pct(lei[0]) + " e " + pct(lei[1]) + "</td><td>" + chip("neutro", "= Sem diferença detectável") + "</td></tr>" +
-    "<tr><th scope=\"row\">Escrita</th><td>Velocidade " + pct(esc[0]) + " e " + pct(esc[1]) + "; resposta típica em lote " + pct(p50[1]) + "</td><td>" + chip("ruim", "! Indício, não confirmado") + "</td></tr>" +
-    "<tr><th scope=\"row\">Pior caso e CPU</th><td>Pior caso " + pct(p99[0]) + " e " + pct(p99[1]) + "; CPU " + pct(cpu[0]) + " e " + pct(cpu[1]) + "</td><td>" + chip("neutro", "– Sem conclusão, medições instáveis") + "</td></tr></tbody>";
+  $("concl").innerHTML = "<thead><tr><th>Achado</th><th>Dado</th><th>Situação</th></tr></thead><tbody>" +
+    "<tr><th scope=\"row\">Memória</th><td>" + r0(memDif) + "% menos (Valkey " + fmt(memValkey, 1) + " MiB × Redis " + fmt(memRedis, 1) + " MiB)</td><td>" + chip("bom", "✓ Confirmado") + "</td></tr>" +
+    "<tr><th scope=\"row\">Leitura</th><td>Velocidade " + pct(lei[0]) + " e " + pct(lei[1]) + "</td><td>" + chip("neutro", "= Empate") + "</td></tr>" +
+    "<tr><th scope=\"row\">Escrita</th><td>Velocidade " + pct(esc[0]) + " e " + pct(esc[1]) + "</td><td>" + chip("ruim", "! Indício, não confirmado") + "</td></tr></tbody>";
   $("fazer").innerHTML =
-    "<li><b>Leitura</b><span>Migrar não mostrou perda de desempenho e economiza cerca de " + r0(memDif) + "% de memória.</span></li>" +
-    "<li><b>Escrita</b><span>Meça a sua própria carga antes de migrar. Se a queda de ~" + r0(setDif) + "% for real, serão ~17% a mais de capacidade para o mesmo pico.</span></li>" +
-    "<li><b>Próximo passo</b><span>Repetir em Linux, com 50 repetições por cenário e as versões novas (Redis 8.12, Valkey 9.2). Os scripts já fazem isso.</span></li>";
-  $("limites").innerHTML =
-    "<li><b>Poucas repetições:</b> " + D.n_por_tratamento + " por cenário em vez de 50. Só diferenças grandes, como a de memória, podem ser afirmadas.</li>" +
-    "<li><b>Ambiente:</b> notebook com Windows, servidor e gerador de carga na mesma máquina.</li>" +
-    "<li><b>Carga artificial:</b> uma operação por vez, base pequena, configuração padrão.</li>" +
-    "<li><b>Versões:</b> já superadas por Redis 8.12 e Valkey 9.2; uma máquina, uma instância.</li>";
-  function tabela() {
-    var h = "<thead><tr><th>Métrica</th><th>Cenário</th><th>Redis</th><th>Valkey</th><th>Diferença (%) [margem 95%]</th><th>p corrigido</th><th>Tamanho do efeito</th><th>Confirmado?</th></tr></thead><tbody>";
-    D.testes.forEach(function (t) {
-      var p = t.p_holm < 0.0001 ? "< 0,0001" : fmt(t.p_holm, 3), d = METS[t.metrica].d;
-      h += "<tr><td>" + METS[t.metrica].nome + "</td><td>" + cond(t) + "</td><td>" + fmt(t.redis, d) + "</td><td>" + fmt(t.valkey, d) + "</td><td>" + sinal(t.dif, 1) + " [" + sinal(t.ic_inf, 1) + "; " + sinal(t.ic_sup, 1) + "]</td><td>" + p + "</td><td>" + t.magnitude + "</td><td><span class='pill " + (t.sig ? "sim'>✓ sim" : "nao'>não") + "</span></td></tr>";
-    });
-    $("tab").innerHTML = h + "</tbody>";
-  }
-  function interacao() {
-    var I = D.interacao, W = 460, H = 260, ml = 52, mr = 90, mt = 20, mb = 44, s = svg(W, H), vs = [];
-    I.forEach(function (i) { vs.push(i.dif1, i.dif16); });
-    var lo = Math.min.apply(null, vs) - 4, hi = Math.max.apply(null, vs) + 4, y = escala(lo, hi, H - mb, mt), x = escala(0, 1, ml, W - mr);
-    for (var v = Math.ceil(lo / 5) * 5; v <= hi; v += 5) {
-      s.appendChild(el("line", { x1: ml, x2: W - mr, y1: y(v), y2: y(v), class: v === 0 ? "zero" : "grade" }));
-      s.appendChild(el("text", { x: ml - 8, y: y(v) + 5, "text-anchor": "end" }, (v < 0 ? "−" : "") + Math.abs(v) + "%"));
-    }
-    s.appendChild(el("text", { x: x(0), y: H - 14, "text-anchor": "middle", class: "forte" }, "um por vez"));
-    s.appendChild(el("text", { x: x(1), y: H - 14, "text-anchor": "middle", class: "forte" }, "em lote (16)"));
-    I.forEach(function (i, k) {
-      var cor = k ? "var(--fg)" : "var(--mudo)";
-      s.appendChild(el("line", { x1: x(0), x2: x(1), y1: y(i.dif1), y2: y(i.dif16), stroke: cor, "stroke-width": 2 }));
-      [[0, i.dif1], [1, i.dif16]].forEach(function (p) { s.appendChild(el("circle", { cx: x(p[0]), cy: y(p[1]), r: 5, fill: cor })); });
-      s.appendChild(el("text", { x: x(1) + 12, y: y(i.dif16) + 5, style: "fill:" + cor, class: "forte" }, i.comando === "GET" ? "Leitura" : "Escrita"));
-    });
-    s.setAttribute("aria-label", "Diferença na velocidade por forma de envio, leitura e escrita");
-    $("graf-int").appendChild(s);
-    var g = I[0], st = I[1];
-    $("txt-int").innerHTML =
-      "<p><b>Escrita:</b> o Valkey fica " + fmt(Math.abs(st.dif1), 1) + "% abaixo enviando um comando por vez e " + fmt(Math.abs(st.dif16), 1) + "% abaixo em lote. As retas são paralelas: o formato de envio não muda o efeito.</p>" +
-      "<p>O teste estatístico (" + st.metodo + ") sinalizou interação (p corrigido = " + fmt(st.p_holm, 3) + "), mas isso depende de duas medições extremas do Redis. Sem elas, p = 0,060.</p>" +
-      "<p><b>Leitura:</b> p corrigido = " + fmt(g.p_holm, 2) + ". Inconclusivo.</p>";
-  }
-  tabela(); interacao();
-
+    "<li><b>Leitura</b><span>Pode migrar: não houve perda de desempenho e a memória cai cerca de " + r0(memDif) + "%.</span></li>" +
+    "<li><b>Escrita</b><span>Meça a sua própria carga antes de migrar. Se a queda de ~" + r0(setDif) + "% for real, serão ~17% a mais de capacidade.</span></li>";
+  $("ressalva").innerHTML = "<b>Ressalva:</b> com " + D.n_por_tratamento + " repetições por cenário, só a memória é uma conclusão firme. Para fechar a escrita, o próximo passo é repetir em Linux com 50 repetições.";
   /* Painéis: roteiro e glossário */
   var N = function (t) { return "<span class=\"num\">" + t + "</span>"; };
   var ROTEIRO =
@@ -315,7 +275,6 @@
     else if (e.key === "r" || e.key === "R") roteiro();
     else if (e.key === "g" || e.key === "G") glossario();
   });
-  if (location.hash === "#detalhes") $("detalhes").open = true;
   if (location.hash === "#apresentacao") apresentacao(true);
   else if (location.hash === "#roteiro") roteiro();
   else if (location.hash === "#glossario") glossario();
