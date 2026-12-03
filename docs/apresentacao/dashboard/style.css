@@ -132,3 +132,6 @@ html.apresentacao main { padding-bottom: 5rem; }
 html.apresentacao .leg-met, html.apresentacao .lateral { display: none; }
 html.apresentacao .dois { grid-template-columns: minmax(0, 1fr); }
 html.apresentacao .abas button, html.apresentacao .seg button { padding-block: var(--s1); }
+
+.metodo { margin: 0 0 var(--s4); padding: var(--s2) var(--s3); border-left: 3px solid var(--linha-forte); max-width: 52em; }
+.metodo b { font-weight: 600; }

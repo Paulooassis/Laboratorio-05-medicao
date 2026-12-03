@@ -288,10 +288,10 @@
   var ROTEIRO =
     "<h3>Abertura</h3><p class=\"abertura\">Se a sua equipe usa Redis como cache, vale trocar pelo Valkey? Medimos para responder.</p>" +
     "<h3>Pontos, na ordem da tela</h3><ol>" +
-    "<li><b>Situação.</b> O Redis tem " + N(humano(pulls.Redis)) + " de downloads; o Valkey, " + N(humano(pulls.Valkey)) + ", mas já é a alternativa que os provedores de nuvem oferecem.</li>" +
+    "<li><b>Contexto.</b> O Redis tem " + N(humano(pulls.Redis)) + " de downloads; o Valkey, " + N(humano(pulls.Valkey)) + ". Comparamos os dois em " + N(D.execucoes_validas + " testes") + ", " + D.n_por_tratamento + " por cenário. <i>A resposta em uma tela:</i> memória melhor, leitura empatada, escrita em dúvida.</li>" +
     "<li><b>O que está bom.</b> O Valkey usa " + N(r0(memDif) + "% menos memória") + ", nos 4 cenários.</li>" +
-    "<li><b>Leitura.</b> Empate: a diferença máxima foi " + N(r0(getMax) + "%") + ", dentro da margem de erro.</li>" +
-    "<li><b>O que preocupa.</b> Na escrita, o Valkey ficou " + N(r0(setDif) + "% abaixo") + ", mas com só " + N(D.n_por_tratamento + " repetições") + " não dá para afirmar.</li>" +
+    "<li><b>Panorama.</b> No mapa geral, só a memória tem ✓. A leitura empata: a diferença máxima foi " + N(r0(getMax) + "%") + ", dentro da margem de erro.</li>" +
+    "<li><b>O que preocupa.</b> Na escrita, o Valkey ficou " + N(r0(setDif) + "% abaixo") + ", mas com só " + N(D.n_por_tratamento + " repetições") + " as formas se sobrepõem e não dá para afirmar.</li>" +
     "<li><b>O que fazer.</b> Para leitura, migrar compensa. Para escrita, meça a sua carga antes; a perda, se existir, exigiria ~" + N("17%") + " mais capacidade.</li></ol>" +
     "<h3>Perguntas prováveis</h3><dl>" +
     "<dt>Então o Valkey é mais lento na escrita?</dt><dd>Não dá para afirmar. O sinal é de ~" + r0(setDif) + "%, mas o teste estatístico não a confirma (em um dos formatos a margem até exclui o zero, porém não resiste à correção). Precisa de mais repetições.</dd>" +
@@ -355,5 +355,5 @@
   if (location.hash === "#apresentacao") apresentacao(true);
   else if (location.hash === "#roteiro") roteiro();
   else if (location.hash === "#glossario") glossario();
-  else if (/^#passo[0-5]$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
+  else if (/^#passo[0-6]$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
 })();
