@@ -9,7 +9,7 @@ Laboratório de Experimentação de Software · Engenharia de Software · PUC Mi
 | Repositório | https://github.com/Paulooassis/Laboratorio-05-medicao |
 | GitHub Projects (Kanban) | https://github.com/users/Paulooassis/projects/6 |
 | Sprint atual | **Lab05S03: impacto, conclusões e apresentação** |
-| Entregas finais | [Documento](docs/09-rascunho-documento.md) · [Roteiro](docs/10-roteiro-apresentacao.md) · [Slides](docs/apresentacao/slides.pptx) · [Dashboard](docs/apresentacao/dashboard/index.html) |
+| Entregas finais | [Documento](docs/09-rascunho-documento.md) · [Roteiro dos slides](docs/10-roteiro-apresentacao.md) · [Roteiro do dashboard](docs/11-roteiro-dashboard.md) · [Slides](docs/apresentacao/slides.pptx) · [Dashboard](docs/apresentacao/dashboard/index.html) |
 
 ---
 
