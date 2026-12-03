@@ -123,6 +123,7 @@
     M5: { nome: "CPU", un: "% de um núcleo", d: 1, txt: "Só com carga leve: com carga máxima os dois ficam no teto." }
   };
   var atual = "M4", abas = $("abas");
+  Array.prototype.forEach.call($("tipos").children, function (b) { b.addEventListener("click", function () { tipo = b.dataset.t; render(); }); });
   Object.keys(METS).forEach(function (m) {
     var b = document.createElement("button");
     b.type = "button"; b.setAttribute("role", "tab"); b.textContent = METS[m].nome; b.dataset.m = m;
@@ -130,35 +131,99 @@
     abas.appendChild(b);
   });
 
+  var tipo = "pontos";
+  function quantil(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }), p = (s.length - 1) * q, f = Math.floor(p); return s[f] + (s[Math.min(f + 1, s.length - 1)] - s[f]) * (p - f); }
+  function dp(a) { var mu = media(a); return Math.sqrt(a.reduce(function (s, v) { return s + (v - mu) * (v - mu); }, 0) / (a.length - 1)); }
+  function desenhaFaixa(s, tipo, v, x, y, cor, ref) {
+    var med = mediana(v), mn = Math.min.apply(null, v), mx = Math.max.apply(null, v);
+    if (tipo === "box") {
+      var q1 = quantil(v, .25), q3 = quantil(v, .75), iqr = q3 - q1;
+      var dentro = v.filter(function (u) { return u >= q1 - 1.5 * iqr && u <= q3 + 1.5 * iqr; });
+      var wl = Math.min.apply(null, dentro), wh = Math.max.apply(null, dentro);
+      s.appendChild(el("line", { x1: x(wl), x2: x(wh), y1: y, y2: y, stroke: cor, "stroke-width": 1.5 }));
+      s.appendChild(el("rect", { x: x(q1), y: y - 8, width: Math.max(2, x(q3) - x(q1)), height: 16, fill: cor, "fill-opacity": .25, stroke: cor, "stroke-width": 1.5 }));
+      s.appendChild(el("line", { x1: x(med), x2: x(med), y1: y - 8, y2: y + 8, stroke: cor, "stroke-width": 3 }));
+    } else if (tipo === "violino") {
+      var h = 0.9 * Math.min(dp(v), (quantil(v, .75) - quantil(v, .25)) / 1.34 || Infinity) * Math.pow(v.length, -0.2);
+      if (!isFinite(h) || h <= 0) h = (mx - mn) / 10 || Math.abs(med) * 0.005 || 1;
+      var a = mn - 3 * h, b = mx + 3 * h, pts = [], dmax = 0, k;
+      for (k = 0; k <= 60; k++) {
+        var u = a + (b - a) * k / 60, d = v.reduce(function (acc, w) { return acc + Math.exp(-0.5 * Math.pow((u - w) / h, 2)); }, 0);
+        pts.push([u, d]); if (d > dmax) dmax = d;
+      }
+      var cima = pts.map(function (p) { return x(p[0]).toFixed(1) + "," + (y - 11 * p[1] / dmax).toFixed(1); });
+      var baixo = pts.slice().reverse().map(function (p) { return x(p[0]).toFixed(1) + "," + (y + 11 * p[1] / dmax).toFixed(1); });
+      s.appendChild(el("polygon", { points: cima.concat(baixo).join(" "), fill: cor, "fill-opacity": .25, stroke: cor, "stroke-width": 1.5 }));
+      s.appendChild(el("line", { x1: x(med), x2: x(med), y1: y - 9, y2: y + 9, stroke: cor, "stroke-width": 3 }));
+    } else {
+      s.appendChild(el("line", { x1: x(med), x2: x(med), y1: y - 9, y2: y + 9, stroke: cor, "stroke-width": 3 }));
+    }
+    v.forEach(function (w) {
+      var c = el("circle", { cx: x(w), cy: y, r: tipo === "pontos" ? 4 : 2.5, fill: cor, "fill-opacity": tipo === "pontos" ? .5 : .9, stroke: cor });
+      c.appendChild(el("title", {}, fmt(w * ref / 100, 2) + " " + METS[atual].un)); s.appendChild(c);
+    });
+  }
   function pontos(m, ts) {
-    var W = 640, lh = 56, H = 34 + ts.length * lh, ml = 170, mr = 70, vals = [];
+    var W = 640, lane = tipo === "pontos" ? 22 : 30, lh = 2 * lane + 14, H = 34 + ts.length * lh, ml = 170, mr = 70, vals = [];
     var dados = ts.map(function (t) {
       var c = D.condicoes.filter(function (c) { return c.comando === t.comando && c.pipeline === t.pipeline && c.taxa === t.taxa; })[0];
-      vals = vals.concat(c.pontos[m].Redis, c.pontos[m].Valkey); return { t: t, p: c.pontos[m] };
+      var ref = mediana(c.pontos[m].Redis), n = function (a) { return a.map(function (u) { return u / ref * 100; }); };
+      var p = { Redis: n(c.pontos[m].Redis), Valkey: n(c.pontos[m].Valkey) };
+      vals = vals.concat(p.Redis, p.Valkey); return { t: t, p: p, ref: ref };
     });
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), base0 = m === "M4" || m === "M1";
-    var a = base0 ? 0 : lo - (hi - lo) * 0.1, b = hi + (hi - lo) * 0.08, x = escala(a, b, ml, W - mr), s = svg(W, H);
-    for (var i = 0; i <= 4; i++) {
-      var v = a + (b - a) * i / 4;
-      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 10, y2: H - 22, class: "grade" }));
-      s.appendChild(el("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, m === "M1" ? fmt(v / 1000, 0) + " mil" : fmt(v, METS[m].d)));
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), folga = (hi - lo) * 0.1 || 1;
+    var a = lo - folga, b = hi + folga, x = escala(a, b, ml, W - mr), s = svg(W, H);
+    var pas = (b - a) > 60 ? 20 : (b - a) > 25 ? 10 : 5;
+    for (var v = Math.ceil(a / pas) * pas; v <= b; v += pas) {
+      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 10, y2: H - 22, class: v === 100 ? "zero" : "grade" }));
+      s.appendChild(el("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, fmt(v, 0) + "%"));
     }
     dados.forEach(function (d, k) {
       var y0 = 16 + k * lh;
-      s.appendChild(el("text", { x: 0, y: y0 + 24, class: "forte" }, cond(d.t)));
+      s.appendChild(el("text", { x: 0, y: y0 + lane + 4, class: "forte" }, cond(d.t)));
       ["Redis", "Valkey"].forEach(function (sw, j) {
-        var y = y0 + 8 + j * 22, cor = sw === "Redis" ? "var(--redis)" : "var(--valkey)", med = mediana(d.p[sw]);
-        s.appendChild(el("line", { x1: x(med), x2: x(med), y1: y - 9, y2: y + 9, stroke: cor, "stroke-width": 3 }));
-        d.p[sw].forEach(function (v) {
-          var c = el("circle", { cx: x(v), cy: y, r: 4, fill: cor, "fill-opacity": .5, stroke: cor });
-          c.appendChild(el("title", {}, sw + ": " + fmt(v, METS[m].d) + " " + METS[m].un)); s.appendChild(c);
-        });
+        var y = y0 + lane / 2 + j * lane, cor = sw === "Redis" ? "var(--redis)" : "var(--valkey)";
+        desenhaFaixa(s, tipo, d.p[sw], x, y, cor, d.ref);
         if (k === 0) s.appendChild(el("text", { x: W - mr + 8, y: y + 5, style: "fill:" + cor, class: "forte" }, sw));
       });
     });
-    s.setAttribute("aria-label", METS[m].nome + " por cenário, uma medição por ponto");
+    s.setAttribute("aria-label", METS[m].nome + " por cenário, " + tipo);
     return s;
   }
+  var AJUDA = {
+    pontos: "Cada ponto é uma medição; o traço vertical é a mediana.",
+    box: "A caixa guarda os 50% do meio das medições; o traço grosso é a mediana; as linhas vão até os valores típicos mais extremos.",
+    violino: "A forma mostra onde as medições se concentram (mais largo = mais medições). Com só 5 pontos, a forma é aproximada: confie nos pontos."
+  };
+
+  /* Mapa de calor: todas as comparações de uma vez */
+  function mapa() {
+    var cols = [["GET", 1, 0, "Leitura", "um por vez"], ["GET", 16, 0, "Leitura", "em lote"], ["SET", 1, 0, "Escrita", "um por vez"], ["SET", 16, 0, "Escrita", "em lote"], ["GET", 1, 10000, "Leitura", "carga leve"], ["SET", 1, 10000, "Escrita", "carga leve"]];
+    var linhas = ["M1", "M2", "M3", "M4", "M5"], W = 640, ml = 170, cw = (W - ml) / cols.length, rh = 52, top = 44, H = top + linhas.length * rh + 6, s = svg(W, H);
+    cols.forEach(function (c, j) {
+      s.appendChild(el("text", { x: ml + j * cw + cw / 2, y: 16, "text-anchor": "middle", class: "forte" }, c[3]));
+      s.appendChild(el("text", { x: ml + j * cw + cw / 2, y: 33, "text-anchor": "middle" }, c[4]));
+    });
+    linhas.forEach(function (m, i) {
+      var y = top + i * rh;
+      s.appendChild(el("text", { x: 0, y: y + rh / 2 + 5, class: "forte" }, METS[m].nome));
+      cols.forEach(function (c, j) {
+        var t = D.testes.filter(function (t) { return t.metrica === m && t.comando === c[0] && t.pipeline === c[1] && t.taxa === c[2]; })[0], x = ml + j * cw;
+        if (!t) { s.appendChild(el("rect", { x: x + 2, y: y + 2, width: cw - 4, height: rh - 4, fill: "none", stroke: "var(--linha)" })); s.appendChild(el("text", { x: x + cw / 2, y: y + rh / 2 + 5, "text-anchor": "middle" }, "–")); return; }
+        var melhor = (m === "M1" ? t.dif : -t.dif), mag = Math.abs(t.dif), cor = mag < 5 ? "var(--mudo)" : melhor > 0 ? "var(--ok)" : "var(--ruim)";
+        var op = mag < 5 ? .12 : mag < 10 ? .22 : .4, veredito = mag < 5 ? "igual" : melhor > 0 ? "melhor" : "pior";
+        var r = el("rect", { x: x + 2, y: y + 2, width: cw - 4, height: rh - 4, rx: 3, fill: cor, "fill-opacity": op, stroke: t.sig ? "var(--fg)" : "none", "stroke-width": 2 });
+        r.appendChild(el("title", {}, METS[m].nome + " · " + cond(t) + ": " + sinal(t.dif, 1) + "% (" + veredito + (t.sig ? ", confirmado" : ", não confirmado") + ")"));
+        s.appendChild(r);
+        s.appendChild(el("text", { x: x + cw / 2, y: y + 22, "text-anchor": "middle", class: "forte" }, sinal(t.dif, 0) + "%" + (t.sig ? " ✓" : "")));
+        s.appendChild(el("text", { x: x + cw / 2, y: y + 40, "text-anchor": "middle" }, veredito));
+      });
+    });
+    s.setAttribute("aria-label", "Mapa de calor: diferença do Valkey em relação ao Redis, por métrica e cenário");
+    $("g-mapa").appendChild(s);
+  }
+  mapa();
+
   function forest(ts) {
     var W = 460, lh = 46, H = 40 + ts.length * lh, ml = 150, mr = 20, s = svg(W, H);
     var lo = Math.min(0, Math.min.apply(null, ts.map(function (t) { return t.ic_inf; }))), hi = Math.max(0, Math.max.apply(null, ts.map(function (t) { return t.ic_sup; })));
@@ -192,6 +257,8 @@
     limpa($("graf-pontos")); limpa($("graf-forest"));
     if (!ts.length) { $("graf-pontos").innerHTML = "<p class=\"vazio\">Sem testes para esta métrica.</p>"; $("tab").innerHTML = ""; return; }
     $("leg-met").textContent = METS[atual].nome + " (" + METS[atual].un + "). " + METS[atual].txt;
+    $("leg-tipo").textContent = AJUDA[tipo];
+    Array.prototype.forEach.call($("tipos").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === tipo)); });
     $("graf-pontos").appendChild(pontos(atual, ts)); $("graf-forest").appendChild(forest(ts)); tabela(ts, atual);
   }
   function interacao() {
@@ -245,6 +312,9 @@
     ["Resposta típica (p50)", "Tempo que metade das operações leva ou menos."],
     ["Resposta no pior caso (p99)", "Tempo que 99% das operações levam ou menos; mostra as lentidões raras."],
     ["Memória (MiB)", "Quanto de memória o servidor ocupa. 1 MiB é pouco mais de 1 milhão de bytes."],
+    ["Boxplot", "Caixa com os 50% do meio das medições, a mediana no traço e linhas até os extremos típicos."],
+    ["Violino", "Forma que mostra onde as medições se concentram; mais largo significa mais medições."],
+    ["Mapa de calor", "Tabela colorida: verde = Valkey melhor, vermelho = pior, cinza = diferença menor que 5%; ✓ = confirmado pelo teste."],
     ["Mediana", "O valor do meio de uma lista ordenada; menos sensível a medições fora do normal que a média."],
     ["Margem de erro (IC 95%)", "Faixa em que a diferença real provavelmente está. Se inclui o zero, pode não haver diferença."],
     ["Confirmado (p corrigido)", "Quando a diferença é grande demais para ser sorte, mesmo depois do ajuste por testar várias coisas (correção de Holm)."],
@@ -284,6 +354,8 @@
     else if (e.key === "r" || e.key === "R") roteiro();
     else if (e.key === "g" || e.key === "G") glossario();
   });
+  var mt = /^#detalhes(?:-(pontos|box|violino))?$/.exec(location.hash);
+  if (mt) { $("detalhes").open = true; if (mt[1]) { tipo = mt[1]; atual = "M1"; render(); } }
   if (location.hash === "#apresentacao") apresentacao(true);
   else if (location.hash === "#roteiro") roteiro();
   else if (location.hash === "#glossario") glossario();

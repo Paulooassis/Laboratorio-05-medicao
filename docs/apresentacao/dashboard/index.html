@@ -25,6 +25,7 @@
   <section class="passo" data-titulo="Resumo" aria-labelledby="t0">
     <h2 id="t0">Em resumo: o Valkey economiza memória, mas a escrita precisa de mais testes</h2>
     <div id="kpis" class="kpis"></div>
+    <figure class="mapa"><figcaption>Mapa geral: diferença do Valkey em relação ao Redis em cada medição. Verde = Valkey melhor · vermelho = pior · cinza = diferença menor que 5% · ✓ = confirmado pelo teste</figcaption><div id="g-mapa"></div></figure>
   </section>
 
   <section class="passo" data-titulo="Situação" aria-labelledby="t1">
@@ -60,8 +61,12 @@
     <div class="det-corpo">
       <div class="abas" role="tablist" id="abas" aria-label="Métrica"></div>
       <p class="leg-met" id="leg-met"></p>
+      <div class="seg" id="tipos" role="group" aria-label="Tipo de gráfico">
+        <button type="button" data-t="pontos">Pontos</button><button type="button" data-t="box">Boxplot</button><button type="button" data-t="violino">Violino</button>
+      </div>
+      <p class="leg-met" id="leg-tipo"></p>
       <div class="dois">
-        <figure><figcaption>Cada ponto é uma medição; o traço vertical é a mediana</figcaption><div id="graf-pontos"></div></figure>
+        <figure><figcaption>Medições por cenário, em % da mediana do Redis (100% = igual ao Redis; passe o mouse num ponto para ver o valor real)</figcaption><div id="graf-pontos"></div></figure>
         <figure><figcaption>Diferença do Valkey em relação ao Redis, com margem de erro de 95%</figcaption><div id="graf-forest"></div></figure>
       </div>
       <div class="tabela-wrap"><table id="tab"></table></div>

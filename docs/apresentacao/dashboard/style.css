@@ -122,3 +122,10 @@ html.apresentacao figure svg { max-height: calc(100vh - 15rem); }
 .nav-apres[hidden] { display: none; }
 html.apresentacao main { padding-bottom: 5rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.mapa { margin-top: var(--s6); }
+.seg { display: inline-flex; border: 1px solid var(--linha-forte); border-radius: var(--raio); overflow: hidden; margin-bottom: var(--s2); }
+.seg button { padding: var(--s1) var(--s4); border: 0; border-left: 1px solid var(--linha-forte); background: var(--bg); color: var(--fg); cursor: pointer; transition: background 120ms; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
+.mapa svg text { stroke: none; }
