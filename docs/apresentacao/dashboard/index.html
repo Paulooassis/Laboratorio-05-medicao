@@ -55,19 +55,17 @@
     <p class="extra" id="x3"></p>
   </section>
 
-  <section class="passo" data-titulo="Explorar as medições" aria-labelledby="t35">
-    <h2 id="t35">Em quase tudo as medições do Redis e do Valkey se sobrepõem; só a memória se separa</h2>
-    <p class="lead">Explore qualquer métrica. Quando as caixas ou os violinos do Redis e do Valkey se sobrepõem, os dois podem ser iguais. Em todos os cenários, só a memória ficou sem sobreposição. Troque a métrica nas abas e o tipo de gráfico nos botões.</p>
-    <div class="abas" role="tablist" id="abas" aria-label="Métrica"></div>
-    <p class="leg-met" id="leg-met"></p>
-    <div class="seg" id="tipos" role="group" aria-label="Tipo de gráfico">
-      <button type="button" data-t="pontos">Pontos</button><button type="button" data-t="box">Boxplot</button><button type="button" data-t="violino">Violino</button>
-    </div>
-    <p class="leg-met" id="leg-tipo"></p>
-    <div class="dois">
-      <figure><figcaption>Medições por cenário, em % da mediana do Redis (100% = igual ao Redis; passe o mouse num ponto para ver o valor real)</figcaption><div id="graf-pontos"></div></figure>
-      <figure class="lateral"><figcaption>Diferença do Valkey em relação ao Redis, com margem de erro de 95%</figcaption><div id="graf-forest"></div></figure>
-    </div>
+
+  <section class="passo" data-titulo="Resposta típica" aria-labelledby="t37">
+    <h2 id="t37">A escrita também respondeu mais devagar no caso típico, mas o teste não confirma</h2>
+    <p class="lead" id="p35"></p>
+    <figure><figcaption>Boxplot da resposta típica (p50) em cada cenário, em % da mediana do Redis (linha vertical = 100%; menos é melhor)</figcaption><div id="g-p50"></div></figure>
+  </section>
+
+  <section class="passo" data-titulo="Pior caso" aria-labelledby="t38">
+    <h2 id="t38">No pior caso, as medições são tão dispersas que não dá para concluir nada</h2>
+    <p class="lead" id="p36"></p>
+    <figure><figcaption>Resposta no pior caso (p99) em cada cenário, uma medição por ponto, em % da mediana do Redis (menos é melhor)</figcaption><div id="g-p99"></div></figure>
   </section>
 
   <section class="passo" data-titulo="O que fazer" aria-labelledby="t4">
@@ -78,7 +76,7 @@
   </section>
 
   <details id="detalhes" class="detalhes">
-    <summary>Detalhes técnicos: tabela com os testes estatísticos e efeito do envio em lote</summary>
+    <summary>Detalhes técnicos: tabela de todos os testes estatísticos e efeito do envio em lote</summary>
     <div class="det-corpo">
       <div class="tabela-wrap"><table id="tab"></table></div>
       <h3 class="sub-h">O efeito muda quando os comandos são enviados em lote?</h3>

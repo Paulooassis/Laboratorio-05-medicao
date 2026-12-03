@@ -78,16 +78,6 @@
     M4: { nome: "Memória", un: "MiB", d: 1, txt: "Quanto menos, melhor." },
     M5: { nome: "CPU", un: "% de um núcleo", d: 1, txt: "Só com carga leve: com carga máxima os dois ficam no teto." }
   };
-  var atual = "M2", abas = $("abas");
-  Array.prototype.forEach.call($("tipos").children, function (b) { b.addEventListener("click", function () { tipo = b.dataset.t; render(); }); });
-  Object.keys(METS).forEach(function (m) {
-    var b = document.createElement("button");
-    b.type = "button"; b.setAttribute("role", "tab"); b.textContent = METS[m].nome; b.dataset.m = m;
-    b.addEventListener("click", function () { atual = m; render(); });
-    abas.appendChild(b);
-  });
-
-  var tipo = "pontos";
   function quantil(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }), p = (s.length - 1) * q, f = Math.floor(p); return s[f] + (s[Math.min(f + 1, s.length - 1)] - s[f]) * (p - f); }
   function dp(a) { var mu = media(a); return Math.sqrt(a.reduce(function (s, v) { return s + (v - mu) * (v - mu); }, 0) / (a.length - 1)); }
   function desenhaFaixa(s, tipo, v, x, y, cor, ref, un) {
@@ -153,13 +143,6 @@
     s.setAttribute("aria-label", METS[m].nome + " por cenário (" + tp + ")");
     return s;
   }
-  function pontos(m, ts) { return distrib(m, ts, tipo, true); }
-  var AJUDA = {
-    pontos: "Cada ponto é uma medição; o traço vertical é a mediana.",
-    box: "A caixa guarda os 50% do meio das medições; o traço grosso é a mediana; as linhas vão até os valores típicos mais extremos.",
-    violino: "A forma mostra onde as medições se concentram (mais largo = mais medições). Com só 5 pontos, a forma é aproximada: confie nos pontos."
-  };
-
   /* Mapa de calor: todas as comparações de uma vez */
   function mapa() {
     var cols = [["GET", 1, 0, "Leitura", "um por vez"], ["GET", 16, 0, "Leitura", "em lote"], ["SET", 1, 0, "Escrita", "um por vez"], ["SET", 16, 0, "Escrita", "em lote"], ["GET", 1, 10000, "Leitura", "carga leve"], ["SET", 1, 10000, "Escrita", "carga leve"]];
@@ -223,43 +206,21 @@
   })();
   /* Escrita: violino da velocidade (100% = mediana do Redis), com o selo do teste sob cada cenário */
   $("g-vel").appendChild(distrib("M1", todos, "violino", true, todos.map(function (t) { return t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; })));
+  /* Resposta típica (p50): boxplot, e pior caso (p99): pontos; o selo do teste vem de cada métrica */
+  function selo(m) { return todos.map(function (c) { var t = D.testes.filter(function (u) { return u.metrica === m && u.comando === c.comando && u.pipeline === c.pipeline && u.taxa === c.taxa; })[0]; return t && t.sig ? ["✓ confirmado", "var(--ok)"] : ["não confirmado", "var(--mudo)"]; }); }
+  $("g-p50").appendChild(distrib("M2", todos, "box", true, selo("M2")));
+  $("g-p99").appendChild(distrib("M3", todos, "pontos", true, selo("M3")));
+  var p50Set = media(D.testes.filter(function (t) { return t.metrica === "M2" && t.comando === "SET" && !t.taxa; }).map(function (t) { return t.dif; }));
+  $("p35").innerHTML = "A resposta típica (o tempo que metade das operações leva) ficou cerca de " + r0(p50Set) + "% maior no Valkey na escrita e igual na leitura. Cada caixa guarda os 50% do meio das " + D.n_por_tratamento + " medições; em alguns cenários as caixas quase não se tocam, mas o teste estatístico, mais rígido, não confirma a diferença em nenhum deles.";
+  $("p36").innerHTML = "O pior caso (o tempo que as 1% de operações mais lentas levam) varia tanto de uma medição para outra que nem a direção da diferença é confiável. Cada ponto é uma medição real.";
 
-  function forest(ts) {
-    var W = 460, lh = 46, H = 40 + ts.length * lh, ml = 150, mr = 20, s = svg(W, H);
-    var lo = Math.min(0, Math.min.apply(null, ts.map(function (t) { return t.ic_inf; }))), hi = Math.max(0, Math.max.apply(null, ts.map(function (t) { return t.ic_sup; })));
-    var pad = (hi - lo) * 0.08, x = escala(lo - pad, hi + pad, ml, W - mr), passo = (hi - lo) > 60 ? 25 : (hi - lo) > 20 ? 10 : 5;
-    for (var v = Math.ceil((lo - pad) / passo) * passo; v <= hi + pad; v += passo) {
-      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 10, y2: H - 22, class: v === 0 ? "zero" : "grade" }));
-      s.appendChild(el("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%"));
-    }
-    ts.forEach(function (t, k) {
-      var y = 28 + k * lh, cor = t.sig ? "var(--ok)" : "var(--mudo)";
-      s.appendChild(el("text", { x: 0, y: y + 5, class: "forte" }, cond(t)));
-      s.appendChild(el("line", { x1: x(t.ic_inf), x2: x(t.ic_sup), y1: y, y2: y, stroke: cor, "stroke-width": 3, "stroke-linecap": "round" }));
-      var c = el("circle", { cx: x(t.dif), cy: y, r: 5, fill: cor });
-      c.appendChild(el("title", {}, "Diferença " + fmt(t.dif, 1) + "% [" + fmt(t.ic_inf, 1) + "; " + fmt(t.ic_sup, 1) + "]")); s.appendChild(c);
-      s.appendChild(el("text", { x: x(t.dif), y: y - 12, "text-anchor": "middle" }, sinal(t.dif, 1) + "%"));
-    });
-    s.setAttribute("aria-label", "Diferença percentual das medianas com margem de erro de 95%");
-    return s;
-  }
-  function tabela(ts, m) {
-    var h = "<thead><tr><th>Cenário</th><th>Redis</th><th>Valkey</th><th>Diferença (%) [margem 95%]</th><th>p corrigido</th><th>Tamanho do efeito</th><th>Confirmado?</th></tr></thead><tbody>";
-    ts.forEach(function (t) {
-      var p = t.p_holm < 0.0001 ? "< 0,0001" : fmt(t.p_holm, 3), d = METS[m].d;
-      h += "<tr><td>" + cond(t) + "</td><td>" + fmt(t.redis, d) + "</td><td>" + fmt(t.valkey, d) + "</td><td>" + sinal(t.dif, 1) + " [" + sinal(t.ic_inf, 1) + "; " + sinal(t.ic_sup, 1) + "]</td><td>" + p + "</td><td>" + t.magnitude + "</td><td><span class='pill " + (t.sig ? "sim'>✓ sim" : "nao'>não") + "</span></td></tr>";
+  function tabela() {
+    var h = "<thead><tr><th>Métrica</th><th>Cenário</th><th>Redis</th><th>Valkey</th><th>Diferença (%) [margem 95%]</th><th>p corrigido</th><th>Tamanho do efeito</th><th>Confirmado?</th></tr></thead><tbody>";
+    D.testes.forEach(function (t) {
+      var p = t.p_holm < 0.0001 ? "< 0,0001" : fmt(t.p_holm, 3), d = METS[t.metrica].d;
+      h += "<tr><td>" + METS[t.metrica].nome + "</td><td>" + cond(t) + "</td><td>" + fmt(t.redis, d) + "</td><td>" + fmt(t.valkey, d) + "</td><td>" + sinal(t.dif, 1) + " [" + sinal(t.ic_inf, 1) + "; " + sinal(t.ic_sup, 1) + "]</td><td>" + p + "</td><td>" + t.magnitude + "</td><td><span class='pill " + (t.sig ? "sim'>✓ sim" : "nao'>não") + "</span></td></tr>";
     });
     $("tab").innerHTML = h + "</tbody>";
-  }
-  function render() {
-    Array.prototype.forEach.call(abas.children, function (b) { b.setAttribute("aria-selected", String(b.dataset.m === atual)); });
-    var ts = D.testes.filter(function (t) { return t.metrica === atual; });
-    limpa($("graf-pontos")); limpa($("graf-forest"));
-    if (!ts.length) { $("graf-pontos").innerHTML = "<p class=\"vazio\">Sem testes para esta métrica.</p>"; $("tab").innerHTML = ""; return; }
-    $("leg-met").textContent = METS[atual].nome + " (" + METS[atual].un + "). " + METS[atual].txt;
-    $("leg-tipo").textContent = AJUDA[tipo];
-    Array.prototype.forEach.call($("tipos").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === tipo)); });
-    $("graf-pontos").appendChild(pontos(atual, ts)); $("graf-forest").appendChild(forest(ts)); tabela(ts, atual);
   }
   function interacao() {
     var I = D.interacao, W = 460, H = 260, ml = 52, mr = 90, mt = 20, mb = 44, s = svg(W, H), vs = [];
@@ -285,7 +246,7 @@
       "<p>O teste estatístico (" + st.metodo + ") sinalizou interação (p corrigido = " + fmt(st.p_holm, 3) + "), mas isso depende de duas medições extremas do Redis. Sem elas, p = 0,060.</p>" +
       "<p><b>Leitura:</b> p corrigido = " + fmt(g.p_holm, 2) + ". Inconclusivo.</p>";
   }
-  render(); interacao();
+  tabela(); interacao();
 
   /* Painéis: roteiro e glossário */
   var N = function (t) { return "<span class=\"num\">" + t + "</span>"; };
@@ -295,7 +256,7 @@
     "<li><b>Contexto.</b> O Redis tem " + N(humano(pulls.Redis)) + " de downloads; o Valkey, " + N(humano(pulls.Valkey)) + ". Comparamos os dois em " + N(D.execucoes_validas + " testes") + ", " + D.n_por_tratamento + " por cenário. <i>A resposta em uma tela:</i> memória melhor, leitura empatada, escrita em dúvida.</li>" +
     "<li><b>O que está bom.</b> O Valkey usa " + N(r0(memDif) + "% menos memória") + ", nos 4 cenários.</li>" +
     "<li><b>Panorama.</b> No mapa geral, só a memória tem ✓. A leitura empata: a diferença máxima foi " + N(r0(getMax) + "%") + ", dentro da margem de erro.</li>" +
-    "<li><b>O que preocupa.</b> Na escrita, o Valkey ficou " + N(r0(setDif) + "% abaixo") + ", mas com só " + N(D.n_por_tratamento + " repetições") + " as formas se sobrepõem e não dá para afirmar.</li>" +
+    "<li><b>O que preocupa.</b> Na escrita, o Valkey ficou " + N(r0(setDif) + "% abaixo") + ", mas com só " + N(D.n_por_tratamento + " repetições") + " as formas se sobrepõem e não dá para afirmar. A resposta típica também subiu ~" + N(r0(p50Set) + "%") + ", e o pior caso é instável demais para concluir.</li>" +
     "<li><b>O que fazer.</b> Para leitura, migrar compensa. Para escrita, meça a sua carga antes; a perda, se existir, exigiria ~" + N("17%") + " mais capacidade.</li></ol>" +
     "<h3>Perguntas prováveis</h3><dl>" +
     "<dt>Então o Valkey é mais lento na escrita?</dt><dd>Não dá para afirmar. O sinal é de ~" + r0(setDif) + "%, mas o teste estatístico não a confirma (em um dos formatos a margem até exclui o zero, porém não resiste à correção). Precisa de mais repetições.</dd>" +
@@ -354,10 +315,9 @@
     else if (e.key === "r" || e.key === "R") roteiro();
     else if (e.key === "g" || e.key === "G") glossario();
   });
-  var mt = /^#detalhes(?:-(pontos|box|violino))?$/.exec(location.hash);
-  if (mt) { $("detalhes").open = true; if (mt[1]) { tipo = mt[1]; render(); } }
+  if (location.hash === "#detalhes") $("detalhes").open = true;
   if (location.hash === "#apresentacao") apresentacao(true);
   else if (location.hash === "#roteiro") roteiro();
   else if (location.hash === "#glossario") glossario();
-  else if (/^#passo[0-6]$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
+  else if (/^#passo[0-7]$/.test(location.hash)) { apresentacao(true); idx = +location.hash.slice(6); mostrar(); }
 })();
